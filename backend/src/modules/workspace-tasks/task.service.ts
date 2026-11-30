@@ -6,12 +6,28 @@ import type {
      ListTasksQuery,
      UpdateTaskInput,
 } from "./task.validator.js";
+import { publishWorkspaceTaskEvent } from "../doc-collab/doc-collab.server.js";
 
 const taskInclude = {
      assignee: { select: { id: true, name: true, email: true } },
      createdBy: { select: { id: true, name: true, email: true } },
-     linkedDoc: { select: { id: true, title: true } },
+     linkedDoc: { select: { id: true, title: true, workspaceId: true } },
 } as const;
+
+function includeLinkedDocTitle<
+     T extends {
+          workspaceId: string;
+          linkedDoc: { id: string; title: string; workspaceId: string } | null;
+     },
+>(
+     task: T,
+) {
+     const linkedDoc =
+          task.linkedDoc?.workspaceId === task.workspaceId
+               ? { id: task.linkedDoc.id, title: task.linkedDoc.title }
+               : null;
+     return { ...task, linkedDoc, linkedDocTitle: linkedDoc?.title ?? null };
+}
 
 async function ensureAssigneeIsMember(
      client: Prisma.TransactionClient | typeof prisma,
@@ -57,12 +73,15 @@ function taskNotFound(): AppError {
 
 export const taskService = {
      async list(workspaceId: string, filters: ListTasksQuery) {
-          return prisma.task.findMany({
+          const tasks = await prisma.task.findMany({
                where: {
                     workspaceId,
                     ...(filters.status ? { status: filters.status } : {}),
                     ...(filters.priority ? { priority: filters.priority } : {}),
                     ...(filters.assigneeId ? { assigneeId: filters.assigneeId } : {}),
+                    ...(filters.linkedDocId
+                         ? { linkedDocId: filters.linkedDocId }
+                         : {}),
                     ...(filters.search
                          ? {
                                 OR: [
@@ -75,10 +94,11 @@ export const taskService = {
                include: taskInclude,
                orderBy: [{ position: "asc" }, { createdAt: "asc" }, { id: "asc" }],
           });
+          return tasks.map(includeLinkedDocTitle);
      },
 
      async create(workspaceId: string, userId: string, input: CreateTaskInput) {
-          return prisma.$transaction(
+          const task = await prisma.$transaction(
                async (tx) => {
                     await ensureAssigneeIsMember(tx, workspaceId, input.assigneeId);
                     await ensureLinkedDocumentIsInWorkspace(
@@ -111,6 +131,15 @@ export const taskService = {
                },
                { isolationLevel: "Serializable" },
           );
+          const responseTask = includeLinkedDocTitle(task);
+          await publishWorkspaceTaskEvent({
+               type: "task:created",
+               workspaceId,
+               taskId: task.id,
+               actorId: userId,
+               task: responseTask,
+          });
+          return responseTask;
      },
 
      async get(workspaceId: string, taskId: string) {
@@ -119,7 +148,7 @@ export const taskService = {
                include: taskInclude,
           });
           if (!task) throw taskNotFound();
-          return task;
+          return includeLinkedDocTitle(task);
      },
 
      async update(
@@ -128,7 +157,7 @@ export const taskService = {
           userId: string,
           input: UpdateTaskInput,
      ) {
-          return prisma.$transaction(
+          const task = await prisma.$transaction(
                async (tx) => {
                     await ensureAssigneeIsMember(tx, workspaceId, input.assigneeId);
                     const task = await tx.task.findFirst({
@@ -189,7 +218,9 @@ export const taskService = {
                          }
                     }
 
-                    let updatedTask: Awaited<ReturnType<typeof tx.task.update>> | undefined;
+                    let updatedTask:
+                         | Prisma.TaskGetPayload<{ include: typeof taskInclude }>
+                         | undefined;
                     for (let index = 0; index < targetTasks.length; index += 1) {
                          const item = targetTasks[index]!;
                          const data =
@@ -213,10 +244,23 @@ export const taskService = {
                },
                { isolationLevel: "Serializable" },
           );
+          const responseTask = includeLinkedDocTitle(task);
+          await publishWorkspaceTaskEvent({
+               type: "task:updated",
+               workspaceId,
+               taskId: task.id,
+               actorId: userId,
+               task: responseTask,
+          });
+          return responseTask;
      },
 
-     async remove(workspaceId: string, taskId: string): Promise<{ id: string }> {
-          return prisma.$transaction(
+     async remove(
+          workspaceId: string,
+          taskId: string,
+          userId: string,
+     ): Promise<{ id: string }> {
+          const result = await prisma.$transaction(
                async (tx) => {
                     const task = await tx.task.findFirst({
                          where: { id: taskId, workspaceId },
@@ -242,5 +286,13 @@ export const taskService = {
                },
                { isolationLevel: "Serializable" },
           );
+          await publishWorkspaceTaskEvent({
+               type: "task:deleted",
+               workspaceId,
+               taskId: result.id,
+               actorId: userId,
+               id: result.id,
+          });
+          return result;
      },
 };

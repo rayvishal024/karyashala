@@ -50,8 +50,11 @@ export const taskController = {
      },
 
      async remove(req: Request, res: Response) {
+          if (!req.user) {
+               throw new AppError("Authentication required.", 401, "UNAUTHENTICATED");
+          }
           const { workspaceId, taskId } = workspaceTaskParamsSchema.parse(req.params);
-          const result = await taskService.remove(workspaceId, taskId);
+          const result = await taskService.remove(workspaceId, taskId, req.user.id);
           return sendSuccess(res, result, "Task deleted successfully");
      },
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
      ArrowLeft,
      ArrowRight,
@@ -18,6 +19,11 @@ import { workspaceApi } from "@/features/workspace/api/workspace.api";
 import { useWorkspace } from "@/features/workspace";
 import type { WorkspaceMemberItem } from "@/features/workspace/types/workspace.types";
 import { ApiClientError } from "@/lib/api-client";
+import {
+     createTaskBoardRoom,
+     type TaskBoardConnectionStatus,
+     type TaskBoardEvent,
+} from "../collab/task-board-room";
 import { taskApi } from "../api/task.api";
 import type {
      CreateTaskPayload,
@@ -26,6 +32,7 @@ import type {
      TaskStatus,
      UpdateTaskPayload,
 } from "../types/task.types";
+import { TaskDetailDrawer } from "./task-detail-drawer";
 
 const columns: Array<{ status: TaskStatus; label: string }> = [
      { status: "TODO", label: "To Do" },
@@ -42,6 +49,18 @@ function getErrorMessage(error: unknown, fallback: string): string {
           : error instanceof Error
             ? error.message
             : fallback;
+}
+
+function updateTaskIdInUrl(taskId: string | null): void {
+     if (typeof window === "undefined") return;
+     const url = new URL(window.location.href);
+     if (taskId) url.searchParams.set("taskId", taskId);
+     else url.searchParams.delete("taskId");
+     window.history.replaceState(
+          window.history.state,
+          "",
+          `${url.pathname}${url.search}${url.hash}`,
+     );
 }
 
 function formatDueDate(value: string): string {
@@ -356,21 +375,28 @@ function TaskCreateDialog({
 
 function TaskCard({
      task,
+     workspaceSlug,
      editable,
      busy,
+     highlighted,
+     onOpen,
      onMove,
      onDragStart,
      onDragEnd,
      onDrop,
 }: {
      task: TaskItem;
+     workspaceSlug: string;
      editable: boolean;
      busy: boolean;
+     highlighted: boolean;
+     onOpen: () => void;
      onMove: (status: TaskStatus, position: number) => void;
      onDragStart: (taskId: string) => void;
      onDragEnd: () => void;
      onDrop: (taskId: string) => void;
 }) {
+     const suppressClickUntilRef = useRef(0);
      const columnIndex = columns.findIndex((column) => column.status === task.status);
      const previousColumn = columns[columnIndex - 1];
      const nextColumn = columns[columnIndex + 1];
@@ -378,8 +404,33 @@ function TaskCard({
      return (
           <article
                draggable={editable && !busy}
-               onDragStart={() => onDragStart(task.id)}
-               onDragEnd={onDragEnd}
+               tabIndex={0}
+               onClick={(event) => {
+                    if (
+                         event.target instanceof Element &&
+                         event.target.closest("button, a")
+                    ) {
+                         return;
+                    }
+                    if (Date.now() >= suppressClickUntilRef.current) onOpen();
+               }}
+               onKeyDown={(event) => {
+                    if (
+                         (event.key === "Enter" || event.key === " ") &&
+                         event.target === event.currentTarget
+                    ) {
+                         event.preventDefault();
+                         onOpen();
+                    }
+               }}
+               onDragStart={() => {
+                    suppressClickUntilRef.current = Date.now() + 500;
+                    onDragStart(task.id);
+               }}
+               onDragEnd={() => {
+                    onDragEnd();
+                    suppressClickUntilRef.current = Date.now() + 500;
+               }}
                onDragOver={(event) => {
                     if (editable) event.preventDefault();
                }}
@@ -390,10 +441,15 @@ function TaskCard({
                }}
                style={{
                     backgroundColor: "var(--bg-surface)",
-                    borderColor: "var(--border-hairline)",
+                    borderColor: highlighted
+                         ? "var(--border-focus)"
+                         : "var(--border-hairline)",
                     opacity: busy ? 0.65 : 1,
                }}
-               className="group rounded-md border p-3 transition-colors hover:border-[var(--border-input)]"
+               data-task-id={task.id}
+               className={`group cursor-pointer rounded-md border p-3 transition-colors hover:border-[var(--border-input)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--border-input)] ${
+                    highlighted ? "ring-1 ring-[var(--border-focus)]" : ""
+               }`}
           >
                <div className="flex items-start gap-1.5">
                     {editable && (
@@ -464,17 +520,19 @@ function TaskCard({
                               </span>
                          )}
                          {task.linkedDoc && (
-                              <span
+                              <Link
+                                   href={`/w/${encodeURIComponent(workspaceSlug)}/docs/${encodeURIComponent(task.linkedDoc.id)}`}
+                                   onClick={(event) => event.stopPropagation()}
                                    title={task.linkedDoc.title}
                                    style={{
                                         backgroundColor: "var(--bg-subtle)",
                                         color: "var(--text-secondary)",
                                    }}
-                                   className="inline-flex max-w-full items-center gap-1 rounded px-1.5 py-0.5 text-[9px]"
+                                   className="inline-flex max-w-full items-center gap-1 rounded px-1.5 py-0.5 text-[9px] hover:underline"
                               >
                                    <FileText className="h-3 w-3 shrink-0" />
-                                   <span className="truncate">{task.linkedDoc.title}</span>
-                              </span>
+                                   <span className="truncate">Open doc · {task.linkedDoc.title}</span>
+                              </Link>
                          )}
                     </div>
                )}
@@ -484,7 +542,10 @@ function TaskCard({
                               <button
                                    type="button"
                                    disabled={busy}
-                                   onClick={() => onMove(previousColumn.status, 2_147_483_647)}
+                                   onClick={(event) => {
+                                        event.stopPropagation();
+                                        onMove(previousColumn.status, 2_147_483_647);
+                                   }}
                                    title={`Move to ${previousColumn.label}`}
                                    aria-label={`Move ${task.title} to ${previousColumn.label}`}
                                    style={{ color: "var(--text-muted)" }}
@@ -497,7 +558,10 @@ function TaskCard({
                               <button
                                    type="button"
                                    disabled={busy}
-                                   onClick={() => onMove(nextColumn.status, 2_147_483_647)}
+                                   onClick={(event) => {
+                                        event.stopPropagation();
+                                        onMove(nextColumn.status, 2_147_483_647);
+                                   }}
                                    title={`Move to ${nextColumn.label}`}
                                    aria-label={`Move ${task.title} to ${nextColumn.label}`}
                                    style={{ color: "var(--text-muted)" }}
@@ -527,25 +591,40 @@ export function WorkspaceTasksBoardView() {
      const [assigneeFilter, setAssigneeFilter] = useState("");
      const [pendingTaskId, setPendingTaskId] = useState<string | null>(null);
      const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
+     const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+     const [boardConnection, setBoardConnection] =
+          useState<TaskBoardConnectionStatus>("connecting");
      const [dropTarget, setDropTarget] = useState<{ status: TaskStatus; position: number } | null>(
           null,
      );
      const searchRef = useRef<HTMLInputElement>(null);
+     const taskLoadSequenceRef = useRef(0);
+     const eventRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+     const selectedTaskIdRef = useRef<string | null>(null);
      const canEdit =
           currentWorkspace?.role === "OWNER" || currentWorkspace?.role === "EDITOR";
      const workspaceId = currentWorkspace?.id;
 
-     const loadTasks = useCallback(async () => {
+     const loadTasks = useCallback(async (showLoading = true) => {
           if (!workspaceId) return;
-          setLoading(true);
-          setError(null);
+          const requestSequence = ++taskLoadSequenceRef.current;
+          if (showLoading) {
+               setLoading(true);
+               setError(null);
+          }
           try {
                const response = await taskApi.listTasks(workspaceId);
-               setTasks(normalizeColumnPositions(response.tasks));
+               if (requestSequence === taskLoadSequenceRef.current) {
+                    setTasks(normalizeColumnPositions(response.tasks));
+               }
           } catch (loadError) {
-               setError(getErrorMessage(loadError, "Unable to load workspace tasks."));
+               if (requestSequence === taskLoadSequenceRef.current) {
+                    setError(getErrorMessage(loadError, "Unable to load workspace tasks."));
+               }
           } finally {
-               setLoading(false);
+               if (requestSequence === taskLoadSequenceRef.current) {
+                    setLoading(false);
+               }
           }
      }, [workspaceId]);
 
@@ -596,6 +675,78 @@ export function WorkspaceTasksBoardView() {
           window.addEventListener("keydown", handleShortcut);
           return () => window.removeEventListener("keydown", handleShortcut);
      }, []);
+
+     const handleBoardEvent = useCallback((event: TaskBoardEvent) => {
+          if (event.type === "task:deleted") {
+               setTasks((current) =>
+                    normalizeColumnPositions(current.filter((task) => task.id !== event.taskId)),
+               );
+               if (selectedTaskIdRef.current === event.taskId) {
+                    setSelectedTaskId(null);
+                    updateTaskIdInUrl(null);
+                    setError("This task was deleted by another collaborator.");
+               }
+          } else {
+               setTasks((current) => {
+                    const existing = current.find((task) => task.id === event.taskId);
+                    if (
+                         existing &&
+                         Date.parse(existing.updatedAt) > Date.parse(event.task.updatedAt)
+                    ) {
+                         return current;
+                    }
+                    return normalizeColumnPositions([
+                         ...current.filter((task) => task.id !== event.taskId),
+                         event.task,
+                    ]);
+               });
+          }
+
+          if (eventRefreshTimerRef.current) clearTimeout(eventRefreshTimerRef.current);
+          eventRefreshTimerRef.current = setTimeout(() => {
+               eventRefreshTimerRef.current = null;
+               void loadTasks(false);
+          }, 100);
+     }, [loadTasks]);
+
+     useEffect(() => {
+          if (!workspaceId) return;
+          const room = createTaskBoardRoom({
+               workspaceId,
+               onStatusChange: setBoardConnection,
+               onEvent: handleBoardEvent,
+               onError: setError,
+          });
+          return () => {
+               room.destroy();
+               if (eventRefreshTimerRef.current) {
+                    clearTimeout(eventRefreshTimerRef.current);
+                    eventRefreshTimerRef.current = null;
+               }
+          };
+     }, [handleBoardEvent, workspaceId]);
+
+     useEffect(() => {
+          selectedTaskIdRef.current = selectedTaskId;
+     }, [selectedTaskId]);
+
+     useEffect(() => {
+          if (loading || typeof window === "undefined") return;
+          const taskId = new URLSearchParams(window.location.search).get("taskId");
+          if (!taskId || !tasks.some((task) => task.id === taskId)) return;
+          const frame = requestAnimationFrame(() => {
+               setSelectedTaskId(taskId);
+               selectedTaskIdRef.current = taskId;
+               setSearch("");
+               setStatusFilter("");
+               setPriorityFilter("");
+               setAssigneeFilter("");
+               Array.from(document.querySelectorAll<HTMLElement>("[data-task-id]"))
+                    .find((element) => element.dataset.taskId === taskId)
+                    ?.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+          return () => cancelAnimationFrame(frame);
+     }, [loading, tasks]);
 
      const visibleTasks = useMemo(() => {
           const normalizedSearch = search.trim().toLocaleLowerCase();
@@ -684,6 +835,45 @@ export function WorkspaceTasksBoardView() {
           void moveTask(draggedTaskId, status, position);
      };
 
+     const updateTaskInBoard = (updatedTask: TaskItem) => {
+          setTasks((current) => {
+               const existing = current.find((task) => task.id === updatedTask.id);
+               if (
+                    existing &&
+                    Date.parse(existing.updatedAt) > Date.parse(updatedTask.updatedAt)
+               ) {
+                    return current;
+               }
+               return normalizeColumnPositions([
+                    ...current.filter((task) => task.id !== updatedTask.id),
+                    updatedTask,
+               ]);
+          });
+     };
+
+     const removeTaskFromBoard = (taskId: string) => {
+          setTasks((current) =>
+               normalizeColumnPositions(current.filter((task) => task.id !== taskId)),
+          );
+          setSelectedTaskId((current) => (current === taskId ? null : current));
+          if (selectedTaskIdRef.current === taskId) updateTaskIdInUrl(null);
+     };
+
+     const openTask = (taskId: string) => {
+          setSelectedTaskId(taskId);
+          selectedTaskIdRef.current = taskId;
+          updateTaskIdInUrl(taskId);
+     };
+
+     const closeTask = () => {
+          setSelectedTaskId(null);
+          selectedTaskIdRef.current = null;
+          updateTaskIdInUrl(null);
+     };
+
+     const selectedTask =
+          tasks.find((task) => task.id === selectedTaskId) ?? null;
+
      if (!currentWorkspace) return null;
 
      return (
@@ -697,6 +887,32 @@ export function WorkspaceTasksBoardView() {
                                    className="font-mono text-[11px] tabular-nums"
                               >
                                    {visibleTasks.length}
+                              </span>
+                              <span
+                                   aria-live="polite"
+                                   title={`Task board sync: ${boardConnection}`}
+                                   style={{ color: "var(--text-secondary)" }}
+                                   className="inline-flex w-[5.75rem] items-center gap-1.5 text-[10px]"
+                              >
+                                   <span
+                                        aria-hidden="true"
+                                        style={{
+                                             backgroundColor:
+                                                  boardConnection === "live"
+                                                       ? "var(--success-text)"
+                                                       : boardConnection === "offline"
+                                                         ? "var(--text-muted)"
+                                                         : "var(--border-input)",
+                                        }}
+                                        className="h-1.5 w-1.5 shrink-0 rounded-full"
+                                   />
+                                   {boardConnection === "live"
+                                        ? "Live"
+                                        : boardConnection === "offline"
+                                          ? "Offline"
+                                          : boardConnection === "reconnecting"
+                                            ? "Reconnecting..."
+                                            : "Connecting"}
                               </span>
                               {!canEdit && (
                                    <span
@@ -971,8 +1187,11 @@ export function WorkspaceTasksBoardView() {
                                                        >
                                                             <TaskCard
                                                                  task={task}
+                                                                 workspaceSlug={currentWorkspace.slug}
                                                                  editable={canEdit}
                                                                  busy={pendingTaskId === task.id}
+                                                                 highlighted={selectedTaskId === task.id}
+                                                                 onOpen={() => openTask(task.id)}
                                                                  onMove={(status, position) =>
                                                                       void moveTask(task.id, status, position)
                                                                  }
@@ -1038,6 +1257,16 @@ export function WorkspaceTasksBoardView() {
                     members={members}
                     onClose={() => setCreateOpen(false)}
                     onCreate={handleCreate}
+               />
+               <TaskDetailDrawer
+                    task={selectedTask}
+                    workspaceId={workspaceId ?? ""}
+                    workspaceSlug={currentWorkspace.slug}
+                    members={members}
+                    editable={canEdit}
+                    onClose={closeTask}
+                    onTaskUpdated={updateTaskInBoard}
+                    onTaskDeleted={removeTaskFromBoard}
                />
           </section>
      );

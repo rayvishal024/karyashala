@@ -22,6 +22,7 @@ export const listTasksQuerySchema = z.object({
      status: taskStatusSchema.optional(),
      priority: taskPrioritySchema.optional(),
      assigneeId: z.string().trim().min(1).optional(),
+     linkedDocId: z.string().trim().min(1).optional(),
      search: z.string().trim().max(200).optional(),
 });
 

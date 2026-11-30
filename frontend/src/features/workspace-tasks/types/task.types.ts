@@ -23,6 +23,7 @@ export interface TaskItem {
      linkedDocId: string | null;
      linkedBlockId: string | null;
      linkedDoc: { id: string; title: string } | null;
+     linkedDocTitle: string | null;
      createdById: string;
      createdBy: TaskAssignee;
      updatedById: string;
@@ -34,6 +35,7 @@ export interface ListTasksParams {
      status?: TaskStatus;
      priority?: TaskPriority;
      assigneeId?: string;
+     linkedDocId?: string;
      search?: string;
 }
 

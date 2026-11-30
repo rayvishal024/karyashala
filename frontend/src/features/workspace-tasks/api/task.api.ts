@@ -19,6 +19,7 @@ export const taskApi = {
           if (params.status) query.set("status", params.status);
           if (params.priority) query.set("priority", params.priority);
           if (params.assigneeId) query.set("assigneeId", params.assigneeId);
+          if (params.linkedDocId) query.set("linkedDocId", params.linkedDocId);
           if (params.search?.trim()) query.set("search", params.search.trim());
           const suffix = query.size ? `?${query.toString()}` : "";
           return apiFetch<{ tasks: TaskItem[] }>(`${tasksPath(workspaceId)}${suffix}`);

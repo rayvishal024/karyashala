@@ -16,6 +16,7 @@ import type { Prisma, WorkspaceRole } from "../../generated/prisma/client.js";
 import { logger } from "../../shared/logger/index.js";
 
 const WS_PATH = /^\/ws\/([^/]+)\/docs\/([^/]+)$/;
+const TASKS_WS_PATH = /^\/ws\/([^/]+)\/tasks$/;
 const PRESENCE_TTL_MS = 90_000;
 const PRESENCE_HEARTBEAT_MS = 30_000;
 const SNAPSHOT_DEBOUNCE_MS = 1_000;
@@ -72,6 +73,26 @@ interface Room {
      closing: boolean;
 }
 
+interface TaskBoardRoom {
+     workspaceId: string;
+     channel: string;
+     clients: Map<WebSocket, { userId: string; role: WorkspaceRole }>;
+     ready: Promise<void>;
+     closed: Promise<void>;
+     resolveClosed: () => void;
+     closing: boolean;
+}
+
+interface WorkspaceTaskBoardEvent {
+     type: "task:created" | "task:updated" | "task:deleted";
+     workspaceId: string;
+     taskId: string;
+     actorId: string;
+     origin: string;
+     task?: unknown;
+     id?: string;
+}
+
 interface Connection {
      room: Room;
      member: Member;
@@ -90,6 +111,7 @@ interface PubSubMessage {
 
 const instanceId = crypto.randomUUID();
 const rooms = new Map<string, Room>();
+const taskBoardRooms = new Map<string, TaskBoardRoom>();
 const connectionBySocket = new WeakMap<WebSocket, Connection>();
 const subscriptions = new Map<string, number>();
 let redisPublisher: RedisClientType | undefined;
@@ -815,6 +837,208 @@ async function authorizeUpgrade(request: IncomingMessage): Promise<{
      };
 }
 
+async function authorizeTaskBoardUpgrade(
+     request: IncomingMessage,
+): Promise<{ workspaceId: string; userId: string; role: WorkspaceRole }> {
+     const token = getCookieToken(request);
+     if (!token) {
+          throw new UpgradeError("Authentication required.", 401, "authentication");
+     }
+     let payload;
+     try {
+          payload = verifyAccessToken(token);
+     } catch {
+          throw new UpgradeError("Access token is invalid or expired.", 401, "authentication");
+     }
+     if (!payload.sub) {
+          throw new UpgradeError("Invalid access token.", 401, "authentication");
+     }
+
+     const parsedUrl = parseUrl(request.url ?? "", true);
+     const match = TASKS_WS_PATH.exec(parsedUrl.pathname ?? "");
+     if (!match) {
+          throw new UpgradeError("Invalid task board path.", 403, "route");
+     }
+     let workspaceId: string;
+     try {
+          workspaceId = decodeURIComponent(match[1]);
+     } catch (error) {
+          throw new UpgradeError("Invalid encoded workspace identifier.", 403, "route", {
+               cause: error,
+          });
+     }
+
+     const origin = request.headers.origin;
+     if (origin && !env.CORS_ORIGIN.includes(origin)) {
+          throw new UpgradeError("Origin is not allowed.", 403, "origin validation");
+     }
+     try {
+          await ensureRedis();
+          const membership = await prisma.workspaceMember.findUnique({
+               where: { workspaceId_userId: { workspaceId, userId: payload.sub } },
+               select: { role: true },
+          });
+          if (!membership) {
+               throw new UpgradeError("Workspace membership is required.", 403, "authorization");
+          }
+          return { workspaceId, userId: payload.sub, role: membership.role };
+     } catch (error) {
+          if (error instanceof UpgradeError) throw error;
+          throw new UpgradeError(
+               "Could not verify workspace membership or Redis readiness.",
+               503,
+               "task board authorization",
+               { cause: error },
+          );
+     }
+}
+
+function broadcastTaskBoardEvent(
+     room: TaskBoardRoom,
+     event: WorkspaceTaskBoardEvent,
+): void {
+     if (room.closing || room.clients.size === 0) return;
+     const payload = JSON.stringify(event);
+     for (const client of room.clients.keys()) {
+          if (client.readyState === WebSocket.OPEN) client.send(payload);
+     }
+}
+
+async function getTaskBoardRoom(workspaceId: string): Promise<TaskBoardRoom> {
+     for (;;) {
+          const existing = taskBoardRooms.get(workspaceId);
+          if (existing) {
+               if (existing.closing) {
+                    await existing.closed;
+                    continue;
+               }
+               await existing.ready;
+               return existing;
+          }
+
+          let resolveClosed!: () => void;
+          const closed = new Promise<void>((resolve) => {
+               resolveClosed = resolve;
+          });
+          const channel = `ws:${workspaceId}:tasks`;
+          const room: TaskBoardRoom = {
+               workspaceId,
+               channel,
+               clients: new Map(),
+               ready: Promise.resolve(),
+               closed,
+               resolveClosed,
+               closing: false,
+          };
+          taskBoardRooms.set(workspaceId, room);
+          room.ready = (async () => {
+               await ensureRedis();
+               if (!redisSubscriber) throw new Error("Redis subscriber is unavailable.");
+               await redisSubscriber.subscribe(channel, (message) => {
+                    try {
+                         const event = JSON.parse(message) as WorkspaceTaskBoardEvent;
+                         if (
+                              event.workspaceId !== workspaceId ||
+                              event.origin === instanceId ||
+                              !["task:created", "task:updated", "task:deleted"].includes(event.type)
+                         ) {
+                              return;
+                         }
+                         broadcastTaskBoardEvent(room, event);
+                    } catch (error) {
+                         logger.warn(
+                              { err: error, workspaceId },
+                              "Invalid workspace task board event received",
+                         );
+                    }
+               });
+          })().catch((error: unknown) => {
+               room.closing = true;
+               if (taskBoardRooms.get(workspaceId) === room) taskBoardRooms.delete(workspaceId);
+               room.resolveClosed();
+               throw error;
+          });
+          await room.ready;
+          return room;
+     }
+}
+
+async function closeTaskBoardRoom(room: TaskBoardRoom): Promise<void> {
+     if (room.closing) {
+          await room.closed;
+          return;
+     }
+     room.closing = true;
+     try {
+          await room.ready;
+          if (redisSubscriber?.isReady) {
+               await redisSubscriber.unsubscribe(room.channel);
+          }
+     } finally {
+          if (taskBoardRooms.get(room.workspaceId) === room) {
+               taskBoardRooms.delete(room.workspaceId);
+          }
+          room.resolveClosed();
+     }
+}
+
+async function acceptTaskBoardSocket(
+     webSocketServer: WebSocketServer,
+     request: IncomingMessage,
+     socket: Duplex,
+     head: Buffer,
+): Promise<void> {
+     const auth = await authorizeTaskBoardUpgrade(request);
+     const room = await getTaskBoardRoom(auth.workspaceId);
+     webSocketServer.handleUpgrade(request, socket, head, (webSocket) => {
+          room.clients.set(webSocket, { userId: auth.userId, role: auth.role });
+          webSocket.send(
+               JSON.stringify({ type: "board:ready", workspaceId: auth.workspaceId }),
+          );
+          webSocket.on("message", () => {
+               webSocket.close(1008, "Task board sockets are read-only.");
+          });
+          webSocket.on("close", () => {
+               room.clients.delete(webSocket);
+               if (room.clients.size === 0) {
+                    void closeTaskBoardRoom(room).catch((error: unknown) => {
+                         logger.error(
+                              { err: error, workspaceId: room.workspaceId },
+                              "Task board room cleanup failed",
+                         );
+                    });
+               }
+          });
+          webSocket.on("error", (error) => {
+               logger.warn(
+                    { err: error, workspaceId: auth.workspaceId },
+                    "Task board WebSocket error",
+               );
+          });
+          logger.info(
+               { workspaceId: auth.workspaceId, userId: auth.userId, role: auth.role },
+               "Task board WebSocket accepted",
+          );
+     });
+}
+
+export async function publishWorkspaceTaskEvent(
+     event: Omit<WorkspaceTaskBoardEvent, "origin">,
+): Promise<void> {
+     const message: WorkspaceTaskBoardEvent = { ...event, origin: instanceId };
+     try {
+          const localRoom = taskBoardRooms.get(event.workspaceId);
+          if (localRoom) broadcastTaskBoardEvent(localRoom, message);
+          await ensureRedis();
+          await redisPublisher?.publish(`ws:${event.workspaceId}:tasks`, JSON.stringify(message));
+     } catch (error) {
+          logger.error(
+               { err: error, workspaceId: event.workspaceId, taskId: event.taskId },
+               "Failed to publish workspace task board event",
+          );
+     }
+}
+
 export function attachDocCollaboration(server: HttpServer): () => Promise<void> {
      const webSocketServer = new WebSocketServer({ noServer: true, maxPayload: 1_000_000 });
      logger.info(
@@ -841,6 +1065,26 @@ export function attachDocCollaboration(server: HttpServer): () => Promise<void> 
                },
                "Collaboration WebSocket upgrade received",
           );
+          const pathname = parseUrl(request.url ?? "", true).pathname ?? "";
+          if (TASKS_WS_PATH.test(pathname)) {
+               void acceptTaskBoardSocket(webSocketServer, request, socket, head).catch(
+                    (error: unknown) => {
+                         const status = error instanceof UpgradeError ? error.status : 503;
+                         const message =
+                              error instanceof Error ? error.message : "Task board unavailable.";
+                         logger.error(
+                              { err: error, status, path: request.url },
+                              "Rejected task board connection",
+                         );
+                         rejectUpgrade(
+                              socket,
+                              status === 401 || status === 403 ? status : 503,
+                              message,
+                         );
+                    },
+               );
+               return;
+          }
           void authorizeUpgrade(request)
                .then(async (auth) => {
                     const room = await getRoom(auth.workspaceId, auth.docId, auth.document);
@@ -927,6 +1171,13 @@ export function attachDocCollaboration(server: HttpServer): () => Promise<void> 
      });
 
      return async () => {
+          for (const room of [...taskBoardRooms.values()]) {
+               for (const webSocket of [...room.clients.keys()]) {
+                    webSocket.close(1001, "Server shutting down.");
+               }
+               await closeTaskBoardRoom(room);
+          }
+          taskBoardRooms.clear();
           for (const room of [...rooms.values()]) {
                room.closing = true;
                if (room.snapshotTimer) clearTimeout(room.snapshotTimer);

@@ -4,8 +4,9 @@ import { AuthProvider } from "@/features/auth";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Karyashala — Collaborative Workspaces",
-  description: "Structured multi-tenant workspaces for teams.",
+  title: "Karyashala — Docs and Kanban in one workspace",
+  description:
+    "Write together in multiplayer docs, turn decisions into Kanban tasks, and keep team work in one role-aware workspace.",
 };
 
 const themeInitScript = `

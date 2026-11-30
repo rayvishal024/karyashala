@@ -18,6 +18,7 @@ import {
      ListTodo,
      MessageSquare,
      Minus,
+     Plus,
      RotateCcw,
      Strikethrough,
      Trash2,
@@ -28,7 +29,7 @@ import {
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import TaskList from "@tiptap/extension-task-list";
-import TaskItem from "@tiptap/extension-task-item";
+import TaskItemExtension from "@tiptap/extension-task-item";
 import Placeholder from "@tiptap/extension-placeholder";
 import Collaboration from "@tiptap/extension-collaboration";
 import CollaborationCaret from "@tiptap/extension-collaboration-caret";
@@ -38,6 +39,8 @@ import { ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/features/auth";
 import { useWorkspace } from "@/features/workspace";
 import { docApi } from "../api/doc.api";
+import { taskApi } from "@/features/workspace-tasks/api/task.api";
+import type { TaskItem } from "@/features/workspace-tasks/types/task.types";
 import {
      createCollaborationRoom,
      getCollaborationColor,
@@ -335,6 +338,15 @@ function EditorSurface({
      const [showComments, setShowComments] = useState(false);
      const [commentCount, setCommentCount] = useState(0);
      const [commentsRefreshKey, setCommentsRefreshKey] = useState(0);
+     const [linkedTasks, setLinkedTasks] = useState<TaskItem[]>([]);
+     const [linkedTasksOpen, setLinkedTasksOpen] = useState(true);
+     const [linkedTasksLoading, setLinkedTasksLoading] = useState(true);
+     const [linkedTasksError, setLinkedTasksError] = useState<string | null>(null);
+     const [taskDraft, setTaskDraft] = useState<{ title: string; description: string } | null>(
+          null,
+     );
+     const [creatingTask, setCreatingTask] = useState(false);
+     const [createTaskError, setCreateTaskError] = useState<string | null>(null);
      const titleInputRef = useRef<HTMLInputElement>(null);
      const initialTitleSelectedRef = useRef(false);
      const latestPayloadRef = useRef<UpdateDocPayload>({
@@ -349,6 +361,25 @@ function EditorSurface({
      const flushRef = useRef<() => Promise<void>>(async () => {});
      const activeSaveRef = useRef<Promise<{ document: WorkspaceDoc }> | null>(null);
      const deleteStartedRef = useRef(false);
+
+     const loadLinkedTasks = useCallback(() => {
+          return taskApi
+               .listTasks(workspaceId, { linkedDocId: document.id })
+               .then((response) => {
+                    setLinkedTasks(response.tasks);
+                    setLinkedTasksError(null);
+               })
+               .catch((error: unknown) => {
+                    setLinkedTasksError(
+                         getErrorMessage(error, "Unable to load tasks linked to this document."),
+                    );
+               })
+               .finally(() => setLinkedTasksLoading(false));
+     }, [document.id, workspaceId]);
+
+     useEffect(() => {
+          void loadLinkedTasks();
+     }, [loadLinkedTasks]);
 
      const markChanged = useCallback((partial: UpdateDocPayload) => {
           if (deleteStartedRef.current) return;
@@ -389,7 +420,7 @@ function EditorSurface({
                     undoRedo: false,
                }),
                TaskList,
-               TaskItem.configure({ nested: true }),
+               TaskItemExtension.configure({ nested: true }),
                Placeholder.configure({
                     placeholder: "Start writing...",
                }),
@@ -607,6 +638,47 @@ function EditorSurface({
                heading.scrollIntoView({ behavior: "smooth", block: "center" });
           }
           editor.chain().focus().setTextSelection(position + 1).run();
+     };
+
+     const openCreateTask = () => {
+          if (!canEdit || !editor) return;
+          const selection = editor.state.selection;
+          const selectedText = selection.empty
+               ? ""
+               : editor.state.doc.textBetween(selection.from, selection.to, "\n").trim();
+          const blockText = selection.$from.parent.textContent.trim();
+          const sourceText = selectedText || blockText;
+          const titleText = sourceText || "New task";
+          setTaskDraft({
+               title: titleText.slice(0, 200),
+               description: sourceText ? `From document: ${sourceText.slice(0, 1_000)}` : "",
+          });
+          setCreateTaskError(null);
+     };
+
+     const createLinkedTask = async (event: React.FormEvent<HTMLFormElement>) => {
+          event.preventDefault();
+          if (!taskDraft || !canEdit) return;
+          const trimmedTitle = taskDraft.title.trim();
+          if (!trimmedTitle) {
+               setCreateTaskError("Enter a task title.");
+               return;
+          }
+          setCreatingTask(true);
+          setCreateTaskError(null);
+          try {
+               await taskApi.createTask(workspaceId, {
+                    title: trimmedTitle,
+                    description: taskDraft.description.trim(),
+                    linkedDocId: document.id,
+               });
+               setTaskDraft(null);
+               await loadLinkedTasks();
+          } catch (error) {
+               setCreateTaskError(getErrorMessage(error, "Unable to create linked task."));
+          } finally {
+               setCreatingTask(false);
+          }
      };
 
      const statusLabel = {
@@ -857,8 +929,23 @@ function EditorSurface({
                )}
 
                {canEdit && (
-                    <div className="mt-5">
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
                          <FormattingToolbar editor={editor} disabled={!canEdit} />
+                         <button
+                              type="button"
+                              onMouseDown={(event) => event.preventDefault()}
+                              onClick={openCreateTask}
+                              disabled={!editor}
+                              style={{
+                                   backgroundColor: "var(--bg-surface)",
+                                   borderColor: "var(--border-hairline)",
+                                   color: "var(--text-secondary)",
+                              }}
+                              className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded border px-2 text-[10px] font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                         >
+                              <Plus className="h-3 w-3" />
+                              Create task
+                         </button>
                     </div>
                )}
 
@@ -903,6 +990,116 @@ function EditorSurface({
                     >
                          <EditorContent editor={editor} />
                     </div>
+                    <section
+                         aria-label="Linked tasks"
+                         style={{
+                              backgroundColor: "var(--bg-surface)",
+                              borderColor: "var(--border-hairline)",
+                         }}
+                         className="mt-7 rounded-md border"
+                    >
+                         <div className="flex items-center justify-between gap-3 px-3 py-2.5">
+                              <button
+                                   type="button"
+                                   onClick={() => setLinkedTasksOpen((open) => !open)}
+                                   aria-expanded={linkedTasksOpen}
+                                   style={{ color: "var(--text-primary)" }}
+                                   className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left text-xs font-medium"
+                              >
+                                   <ListTodo className="h-3.5 w-3.5 shrink-0" />
+                                   Linked tasks
+                                   <span
+                                        style={{ color: "var(--text-muted)" }}
+                                        className="font-mono text-[10px] tabular-nums"
+                                   >
+                                        {linkedTasks.length}
+                                   </span>
+                              </button>
+                              {canEdit && (
+                                   <button
+                                        type="button"
+                                        onClick={openCreateTask}
+                                        style={{ color: "var(--text-secondary)" }}
+                                        className="inline-flex h-7 cursor-pointer items-center gap-1 rounded px-2 text-[10px] hover:bg-[var(--bg-subtle)]"
+                                   >
+                                        <Plus className="h-3 w-3" />
+                                        Add task
+                                   </button>
+                              )}
+                         </div>
+                         {linkedTasksOpen && (
+                              <div
+                                   style={{ borderColor: "var(--border-hairline)" }}
+                                   className="border-t px-3 py-2"
+                              >
+                                   {linkedTasksLoading ? (
+                                        <p
+                                             style={{ color: "var(--text-muted)" }}
+                                             className="py-2 text-[10px]"
+                                        >
+                                             Loading linked tasks...
+                                        </p>
+                                   ) : linkedTasksError ? (
+                                        <div className="flex items-center justify-between gap-3 py-2">
+                                             <p
+                                                  role="alert"
+                                                  style={{ color: "var(--danger-text)" }}
+                                                  className="text-[10px]"
+                                             >
+                                                  {linkedTasksError}
+                                             </p>
+                                             <button
+                                                  type="button"
+                                                  onClick={() => void loadLinkedTasks()}
+                                                  style={{ color: "var(--text-secondary)" }}
+                                                  className="cursor-pointer text-[10px] underline underline-offset-2"
+                                             >
+                                                  Retry
+                                             </button>
+                                        </div>
+                                   ) : linkedTasks.length ? (
+                                        <ul className="divide-y divide-[var(--border-hairline)]">
+                                             {linkedTasks.map((task) => (
+                                                  <li
+                                                       key={task.id}
+                                                       className="flex items-center gap-2 py-2"
+                                                  >
+                                                       <Link
+                                                            href={`/w/${encodeURIComponent(workspaceSlug)}/tasks?taskId=${encodeURIComponent(task.id)}`}
+                                                            style={{ color: "var(--text-primary)" }}
+                                                            className="min-w-0 flex-1 truncate text-[11px] hover:underline"
+                                                       >
+                                                            {task.title}
+                                                       </Link>
+                                                       <span
+                                                            style={{
+                                                                 backgroundColor: "var(--bg-subtle)",
+                                                                 color: "var(--text-secondary)",
+                                                            }}
+                                                            className="shrink-0 rounded px-1.5 py-0.5 text-[9px]"
+                                                       >
+                                                            {task.status.replaceAll("_", " ")}
+                                                       </span>
+                                                       <span
+                                                            style={{ color: "var(--text-muted)" }}
+                                                            className="shrink-0 text-[9px]"
+                                                       >
+                                                            {task.priority.toLowerCase()}
+                                                       </span>
+                                                  </li>
+                                             ))}
+                                        </ul>
+                                   ) : (
+                                        <p
+                                             style={{ color: "var(--text-muted)" }}
+                                             className="py-2 text-[10px]"
+                                        >
+                                             No tasks are linked to this document.
+                                        </p>
+                                   )}
+                              </div>
+                         )}
+                    </section>
                </article>
                </div>
 
@@ -1038,6 +1235,124 @@ function EditorSurface({
                          </div>
                     </aside>
                )}
+               {taskDraft && (
+                    <div
+                         className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+                         onMouseDown={(event) => {
+                              if (event.target === event.currentTarget && !creatingTask) {
+                                   setTaskDraft(null);
+                                   setCreateTaskError(null);
+                              }
+                         }}
+                    >
+                         <section
+                              role="dialog"
+                              aria-modal="true"
+                              aria-labelledby="create-linked-task-title"
+                              style={{
+                                   backgroundColor: "var(--bg-surface)",
+                                   borderColor: "var(--border-hairline)",
+                                   color: "var(--text-primary)",
+                              }}
+                              className="w-full max-w-md rounded-lg border p-4"
+                         >
+                              <h2
+                                   id="create-linked-task-title"
+                                   className="text-sm font-semibold"
+                              >
+                                   Create linked task
+                              </h2>
+                              <p
+                                   style={{ color: "var(--text-muted)" }}
+                                   className="mt-1 text-[10px]"
+                              >
+                                   This task will link back to {title.trim() || "this document"}.
+                              </p>
+                              <form onSubmit={(event) => void createLinkedTask(event)}>
+                                   <label className="mt-4 block">
+                                        <span className="mb-1.5 block text-[10px] font-medium">
+                                             Title
+                                        </span>
+                                        <input
+                                             autoFocus
+                                             maxLength={200}
+                                             value={taskDraft.title}
+                                             onChange={(event) =>
+                                                  setTaskDraft((draft) =>
+                                                       draft
+                                                            ? { ...draft, title: event.target.value }
+                                                            : draft,
+                                                  )
+                                             }
+                                             style={{
+                                                  backgroundColor: "var(--bg-canvas)",
+                                                  borderColor: "var(--border-input)",
+                                                  color: "var(--text-primary)",
+                                             }}
+                                             className="h-9 w-full rounded-md border px-2.5 text-xs outline-none focus:border-[var(--border-focus)]"
+                                        />
+                                   </label>
+                                   <label className="mt-3 block">
+                                        <span className="mb-1.5 block text-[10px] font-medium">
+                                             Description
+                                        </span>
+                                        <textarea
+                                             rows={3}
+                                             maxLength={10_000}
+                                             value={taskDraft.description}
+                                             onChange={(event) =>
+                                                  setTaskDraft((draft) =>
+                                                       draft
+                                                            ? {
+                                                                   ...draft,
+                                                                   description: event.target.value,
+                                                              }
+                                                            : draft,
+                                                  )
+                                             }
+                                             style={{
+                                                  backgroundColor: "var(--bg-canvas)",
+                                                  borderColor: "var(--border-input)",
+                                                  color: "var(--text-primary)",
+                                             }}
+                                             className="w-full resize-y rounded-md border px-2.5 py-2 text-xs leading-relaxed outline-none focus:border-[var(--border-focus)]"
+                                        />
+                                   </label>
+                                   {createTaskError && (
+                                        <p
+                                             role="alert"
+                                             style={{ color: "var(--danger-text)" }}
+                                             className="mt-2 text-[10px]"
+                                        >
+                                             {createTaskError}
+                                        </p>
+                                   )}
+                                   <div className="mt-4 flex justify-end gap-2">
+                                        <button
+                                             type="button"
+                                             disabled={creatingTask}
+                                             onClick={() => setTaskDraft(null)}
+                                             style={{ color: "var(--text-secondary)" }}
+                                             className="h-8 cursor-pointer rounded px-3 text-[10px] disabled:opacity-50"
+                                        >
+                                             Cancel
+                                        </button>
+                                        <button
+                                             type="submit"
+                                             disabled={creatingTask || !taskDraft.title.trim()}
+                                             style={{
+                                                  backgroundColor: "var(--cta-bg)",
+                                                  color: "var(--cta-fg)",
+                                             }}
+                                             className="h-8 cursor-pointer rounded px-3 text-[10px] font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                             {creatingTask ? "Creating..." : "Create task"}
+                                        </button>
+                                   </div>
+                              </form>
+                         </section>
+                    </div>
+               )}
                <ConfirmDeleteModal
                     open={confirmingDelete}
                     title={title.trim() || document.title}
@@ -1081,7 +1396,7 @@ export function DocEditorView({ docId }: { docId: string }) {
      useEffect(() => {
           if (!workspaceId) return;
           let active = true;
-          // eslint-disable-next-line react-hooks/set-state-in-effect -- Load the document for the active workspace and route.
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- Reset loading state when the document route changes.
           setLoading(true);
           setLoadError(null);
           setLoadErrorCode(null);
