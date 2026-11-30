@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, Users, Settings, LogOut, FileText } from "lucide-react";
+import {
+     LayoutGrid,
+     Users,
+     Settings,
+     LogOut,
+     FileText,
+     CheckSquare,
+} from "lucide-react";
 import { useAuth } from "@/features/auth";
 import { ThemeToggle } from "@/shared/theme/theme-toggle";
 import { useWorkspace } from "../hooks/use-workspace";
@@ -41,6 +48,12 @@ export function WorkspaceSidebar({
                href: `/w/${slug}/docs`,
                icon: FileText,
                active: pathname.startsWith(`/w/${slug}/docs`),
+          },
+          {
+               label: "Tasks",
+               href: `/w/${slug}/tasks`,
+               icon: CheckSquare,
+               active: pathname.startsWith(`/w/${slug}/tasks`),
           },
           {
                label: "Settings",
