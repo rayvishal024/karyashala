@@ -237,6 +237,9 @@ export type UserWhereInput = {
   documentsCreated?: Prisma.DocumentListRelationFilter
   documentsUpdated?: Prisma.DocumentListRelationFilter
   commentsAuthored?: Prisma.DocumentCommentListRelationFilter
+  tasksAssigned?: Prisma.TaskListRelationFilter
+  tasksCreated?: Prisma.TaskListRelationFilter
+  tasksUpdated?: Prisma.TaskListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -258,6 +261,9 @@ export type UserOrderByWithRelationInput = {
   documentsCreated?: Prisma.DocumentOrderByRelationAggregateInput
   documentsUpdated?: Prisma.DocumentOrderByRelationAggregateInput
   commentsAuthored?: Prisma.DocumentCommentOrderByRelationAggregateInput
+  tasksAssigned?: Prisma.TaskOrderByRelationAggregateInput
+  tasksCreated?: Prisma.TaskOrderByRelationAggregateInput
+  tasksUpdated?: Prisma.TaskOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -282,6 +288,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   documentsCreated?: Prisma.DocumentListRelationFilter
   documentsUpdated?: Prisma.DocumentListRelationFilter
   commentsAuthored?: Prisma.DocumentCommentListRelationFilter
+  tasksAssigned?: Prisma.TaskListRelationFilter
+  tasksCreated?: Prisma.TaskListRelationFilter
+  tasksUpdated?: Prisma.TaskListRelationFilter
 }, "id" | "email" | "googleId">
 
 export type UserOrderByWithAggregationInput = {
@@ -337,6 +346,9 @@ export type UserCreateInput = {
   documentsCreated?: Prisma.DocumentCreateNestedManyWithoutCreatedByInput
   documentsUpdated?: Prisma.DocumentCreateNestedManyWithoutUpdatedByInput
   commentsAuthored?: Prisma.DocumentCommentCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -358,6 +370,9 @@ export type UserUncheckedCreateInput = {
   documentsCreated?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatedByInput
   documentsUpdated?: Prisma.DocumentUncheckedCreateNestedManyWithoutUpdatedByInput
   commentsAuthored?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUpdateInput = {
@@ -379,6 +394,9 @@ export type UserUpdateInput = {
   documentsCreated?: Prisma.DocumentUpdateManyWithoutCreatedByNestedInput
   documentsUpdated?: Prisma.DocumentUpdateManyWithoutUpdatedByNestedInput
   commentsAuthored?: Prisma.DocumentCommentUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -400,6 +418,9 @@ export type UserUncheckedUpdateInput = {
   documentsCreated?: Prisma.DocumentUncheckedUpdateManyWithoutCreatedByNestedInput
   documentsUpdated?: Prisma.DocumentUncheckedUpdateManyWithoutUpdatedByNestedInput
   commentsAuthored?: Prisma.DocumentCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -489,6 +510,11 @@ export type UserMinOrderByAggregateInput = {
 export type UserScalarRelationFilter = {
   is?: Prisma.UserWhereInput
   isNot?: Prisma.UserWhereInput
+}
+
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
 }
 
 export type StringFieldUpdateOperationsInput = {
@@ -613,6 +639,50 @@ export type UserUpdateOneRequiredWithoutCommentsAuthoredNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCommentsAuthoredInput, Prisma.UserUpdateWithoutCommentsAuthoredInput>, Prisma.UserUncheckedUpdateWithoutCommentsAuthoredInput>
 }
 
+export type UserCreateNestedOneWithoutTasksAssignedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTasksAssignedInput, Prisma.UserUncheckedCreateWithoutTasksAssignedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTasksAssignedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutTasksCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTasksCreatedInput, Prisma.UserUncheckedCreateWithoutTasksCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTasksCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutTasksUpdatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTasksUpdatedInput, Prisma.UserUncheckedCreateWithoutTasksUpdatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTasksUpdatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutTasksAssignedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTasksAssignedInput, Prisma.UserUncheckedCreateWithoutTasksAssignedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTasksAssignedInput
+  upsert?: Prisma.UserUpsertWithoutTasksAssignedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTasksAssignedInput, Prisma.UserUpdateWithoutTasksAssignedInput>, Prisma.UserUncheckedUpdateWithoutTasksAssignedInput>
+}
+
+export type UserUpdateOneRequiredWithoutTasksCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTasksCreatedInput, Prisma.UserUncheckedCreateWithoutTasksCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTasksCreatedInput
+  upsert?: Prisma.UserUpsertWithoutTasksCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTasksCreatedInput, Prisma.UserUpdateWithoutTasksCreatedInput>, Prisma.UserUncheckedUpdateWithoutTasksCreatedInput>
+}
+
+export type UserUpdateOneRequiredWithoutTasksUpdatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTasksUpdatedInput, Prisma.UserUncheckedCreateWithoutTasksUpdatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTasksUpdatedInput
+  upsert?: Prisma.UserUpsertWithoutTasksUpdatedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTasksUpdatedInput, Prisma.UserUpdateWithoutTasksUpdatedInput>, Prisma.UserUncheckedUpdateWithoutTasksUpdatedInput>
+}
+
 export type UserCreateWithoutSessionsInput = {
   id?: string
   email: string
@@ -631,6 +701,9 @@ export type UserCreateWithoutSessionsInput = {
   documentsCreated?: Prisma.DocumentCreateNestedManyWithoutCreatedByInput
   documentsUpdated?: Prisma.DocumentCreateNestedManyWithoutUpdatedByInput
   commentsAuthored?: Prisma.DocumentCommentCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -651,6 +724,9 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   documentsCreated?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatedByInput
   documentsUpdated?: Prisma.DocumentUncheckedCreateNestedManyWithoutUpdatedByInput
   commentsAuthored?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -687,6 +763,9 @@ export type UserUpdateWithoutSessionsInput = {
   documentsCreated?: Prisma.DocumentUpdateManyWithoutCreatedByNestedInput
   documentsUpdated?: Prisma.DocumentUpdateManyWithoutUpdatedByNestedInput
   commentsAuthored?: Prisma.DocumentCommentUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -707,6 +786,9 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   documentsCreated?: Prisma.DocumentUncheckedUpdateManyWithoutCreatedByNestedInput
   documentsUpdated?: Prisma.DocumentUncheckedUpdateManyWithoutUpdatedByNestedInput
   commentsAuthored?: Prisma.DocumentCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutWorkspacesOwnedInput = {
@@ -727,6 +809,9 @@ export type UserCreateWithoutWorkspacesOwnedInput = {
   documentsCreated?: Prisma.DocumentCreateNestedManyWithoutCreatedByInput
   documentsUpdated?: Prisma.DocumentCreateNestedManyWithoutUpdatedByInput
   commentsAuthored?: Prisma.DocumentCommentCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutWorkspacesOwnedInput = {
@@ -747,6 +832,9 @@ export type UserUncheckedCreateWithoutWorkspacesOwnedInput = {
   documentsCreated?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatedByInput
   documentsUpdated?: Prisma.DocumentUncheckedCreateNestedManyWithoutUpdatedByInput
   commentsAuthored?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutWorkspacesOwnedInput = {
@@ -783,6 +871,9 @@ export type UserUpdateWithoutWorkspacesOwnedInput = {
   documentsCreated?: Prisma.DocumentUpdateManyWithoutCreatedByNestedInput
   documentsUpdated?: Prisma.DocumentUpdateManyWithoutUpdatedByNestedInput
   commentsAuthored?: Prisma.DocumentCommentUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkspacesOwnedInput = {
@@ -803,6 +894,9 @@ export type UserUncheckedUpdateWithoutWorkspacesOwnedInput = {
   documentsCreated?: Prisma.DocumentUncheckedUpdateManyWithoutCreatedByNestedInput
   documentsUpdated?: Prisma.DocumentUncheckedUpdateManyWithoutUpdatedByNestedInput
   commentsAuthored?: Prisma.DocumentCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutWorkspaceMembersInput = {
@@ -823,6 +917,9 @@ export type UserCreateWithoutWorkspaceMembersInput = {
   documentsCreated?: Prisma.DocumentCreateNestedManyWithoutCreatedByInput
   documentsUpdated?: Prisma.DocumentCreateNestedManyWithoutUpdatedByInput
   commentsAuthored?: Prisma.DocumentCommentCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutWorkspaceMembersInput = {
@@ -843,6 +940,9 @@ export type UserUncheckedCreateWithoutWorkspaceMembersInput = {
   documentsCreated?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatedByInput
   documentsUpdated?: Prisma.DocumentUncheckedCreateNestedManyWithoutUpdatedByInput
   commentsAuthored?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutWorkspaceMembersInput = {
@@ -879,6 +979,9 @@ export type UserUpdateWithoutWorkspaceMembersInput = {
   documentsCreated?: Prisma.DocumentUpdateManyWithoutCreatedByNestedInput
   documentsUpdated?: Prisma.DocumentUpdateManyWithoutUpdatedByNestedInput
   commentsAuthored?: Prisma.DocumentCommentUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWorkspaceMembersInput = {
@@ -899,6 +1002,9 @@ export type UserUncheckedUpdateWithoutWorkspaceMembersInput = {
   documentsCreated?: Prisma.DocumentUncheckedUpdateManyWithoutCreatedByNestedInput
   documentsUpdated?: Prisma.DocumentUncheckedUpdateManyWithoutUpdatedByNestedInput
   commentsAuthored?: Prisma.DocumentCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutSentInvitationsInput = {
@@ -919,6 +1025,9 @@ export type UserCreateWithoutSentInvitationsInput = {
   documentsCreated?: Prisma.DocumentCreateNestedManyWithoutCreatedByInput
   documentsUpdated?: Prisma.DocumentCreateNestedManyWithoutUpdatedByInput
   commentsAuthored?: Prisma.DocumentCommentCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutSentInvitationsInput = {
@@ -939,6 +1048,9 @@ export type UserUncheckedCreateWithoutSentInvitationsInput = {
   documentsCreated?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatedByInput
   documentsUpdated?: Prisma.DocumentUncheckedCreateNestedManyWithoutUpdatedByInput
   commentsAuthored?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutSentInvitationsInput = {
@@ -975,6 +1087,9 @@ export type UserUpdateWithoutSentInvitationsInput = {
   documentsCreated?: Prisma.DocumentUpdateManyWithoutCreatedByNestedInput
   documentsUpdated?: Prisma.DocumentUpdateManyWithoutUpdatedByNestedInput
   commentsAuthored?: Prisma.DocumentCommentUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentInvitationsInput = {
@@ -995,6 +1110,9 @@ export type UserUncheckedUpdateWithoutSentInvitationsInput = {
   documentsCreated?: Prisma.DocumentUncheckedUpdateManyWithoutCreatedByNestedInput
   documentsUpdated?: Prisma.DocumentUncheckedUpdateManyWithoutUpdatedByNestedInput
   commentsAuthored?: Prisma.DocumentCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutDocumentsCreatedInput = {
@@ -1015,6 +1133,9 @@ export type UserCreateWithoutDocumentsCreatedInput = {
   sentInvitations?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   documentsUpdated?: Prisma.DocumentCreateNestedManyWithoutUpdatedByInput
   commentsAuthored?: Prisma.DocumentCommentCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutDocumentsCreatedInput = {
@@ -1035,6 +1156,9 @@ export type UserUncheckedCreateWithoutDocumentsCreatedInput = {
   sentInvitations?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   documentsUpdated?: Prisma.DocumentUncheckedCreateNestedManyWithoutUpdatedByInput
   commentsAuthored?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutDocumentsCreatedInput = {
@@ -1060,6 +1184,9 @@ export type UserCreateWithoutDocumentsUpdatedInput = {
   sentInvitations?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   documentsCreated?: Prisma.DocumentCreateNestedManyWithoutCreatedByInput
   commentsAuthored?: Prisma.DocumentCommentCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutDocumentsUpdatedInput = {
@@ -1080,6 +1207,9 @@ export type UserUncheckedCreateWithoutDocumentsUpdatedInput = {
   sentInvitations?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   documentsCreated?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatedByInput
   commentsAuthored?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutDocumentsUpdatedInput = {
@@ -1116,6 +1246,9 @@ export type UserUpdateWithoutDocumentsCreatedInput = {
   sentInvitations?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   documentsUpdated?: Prisma.DocumentUpdateManyWithoutUpdatedByNestedInput
   commentsAuthored?: Prisma.DocumentCommentUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDocumentsCreatedInput = {
@@ -1136,6 +1269,9 @@ export type UserUncheckedUpdateWithoutDocumentsCreatedInput = {
   sentInvitations?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   documentsUpdated?: Prisma.DocumentUncheckedUpdateManyWithoutUpdatedByNestedInput
   commentsAuthored?: Prisma.DocumentCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUpsertWithoutDocumentsUpdatedInput = {
@@ -1167,6 +1303,9 @@ export type UserUpdateWithoutDocumentsUpdatedInput = {
   sentInvitations?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   documentsCreated?: Prisma.DocumentUpdateManyWithoutCreatedByNestedInput
   commentsAuthored?: Prisma.DocumentCommentUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDocumentsUpdatedInput = {
@@ -1187,6 +1326,9 @@ export type UserUncheckedUpdateWithoutDocumentsUpdatedInput = {
   sentInvitations?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   documentsCreated?: Prisma.DocumentUncheckedUpdateManyWithoutCreatedByNestedInput
   commentsAuthored?: Prisma.DocumentCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutCommentsAuthoredInput = {
@@ -1207,6 +1349,9 @@ export type UserCreateWithoutCommentsAuthoredInput = {
   sentInvitations?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
   documentsCreated?: Prisma.DocumentCreateNestedManyWithoutCreatedByInput
   documentsUpdated?: Prisma.DocumentCreateNestedManyWithoutUpdatedByInput
+  tasksAssigned?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutCommentsAuthoredInput = {
@@ -1227,6 +1372,9 @@ export type UserUncheckedCreateWithoutCommentsAuthoredInput = {
   sentInvitations?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
   documentsCreated?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatedByInput
   documentsUpdated?: Prisma.DocumentUncheckedCreateNestedManyWithoutUpdatedByInput
+  tasksAssigned?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutCommentsAuthoredInput = {
@@ -1263,6 +1411,9 @@ export type UserUpdateWithoutCommentsAuthoredInput = {
   sentInvitations?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
   documentsCreated?: Prisma.DocumentUpdateManyWithoutCreatedByNestedInput
   documentsUpdated?: Prisma.DocumentUpdateManyWithoutUpdatedByNestedInput
+  tasksAssigned?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentsAuthoredInput = {
@@ -1283,6 +1434,333 @@ export type UserUncheckedUpdateWithoutCommentsAuthoredInput = {
   sentInvitations?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
   documentsCreated?: Prisma.DocumentUncheckedUpdateManyWithoutCreatedByNestedInput
   documentsUpdated?: Prisma.DocumentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  tasksAssigned?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserCreateWithoutTasksAssignedInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  googleId?: string | null
+  name: string
+  avatar?: string | null
+  role?: $Enums.Role
+  provider?: $Enums.AuthProvider
+  isVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  workspacesOwned?: Prisma.WorkspaceCreateNestedManyWithoutOwnerInput
+  workspaceMembers?: Prisma.WorkspaceMemberCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
+  documentsCreated?: Prisma.DocumentCreateNestedManyWithoutCreatedByInput
+  documentsUpdated?: Prisma.DocumentCreateNestedManyWithoutUpdatedByInput
+  commentsAuthored?: Prisma.DocumentCommentCreateNestedManyWithoutAuthorInput
+  tasksCreated?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserUncheckedCreateWithoutTasksAssignedInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  googleId?: string | null
+  name: string
+  avatar?: string | null
+  role?: $Enums.Role
+  provider?: $Enums.AuthProvider
+  isVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  workspacesOwned?: Prisma.WorkspaceUncheckedCreateNestedManyWithoutOwnerInput
+  workspaceMembers?: Prisma.WorkspaceMemberUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  documentsCreated?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatedByInput
+  documentsUpdated?: Prisma.DocumentUncheckedCreateNestedManyWithoutUpdatedByInput
+  commentsAuthored?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutAuthorInput
+  tasksCreated?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  tasksUpdated?: Prisma.TaskUncheckedCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserCreateOrConnectWithoutTasksAssignedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutTasksAssignedInput, Prisma.UserUncheckedCreateWithoutTasksAssignedInput>
+}
+
+export type UserCreateWithoutTasksCreatedInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  googleId?: string | null
+  name: string
+  avatar?: string | null
+  role?: $Enums.Role
+  provider?: $Enums.AuthProvider
+  isVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  workspacesOwned?: Prisma.WorkspaceCreateNestedManyWithoutOwnerInput
+  workspaceMembers?: Prisma.WorkspaceMemberCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
+  documentsCreated?: Prisma.DocumentCreateNestedManyWithoutCreatedByInput
+  documentsUpdated?: Prisma.DocumentCreateNestedManyWithoutUpdatedByInput
+  commentsAuthored?: Prisma.DocumentCommentCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  tasksUpdated?: Prisma.TaskCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserUncheckedCreateWithoutTasksCreatedInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  googleId?: string | null
+  name: string
+  avatar?: string | null
+  role?: $Enums.Role
+  provider?: $Enums.AuthProvider
+  isVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  workspacesOwned?: Prisma.WorkspaceUncheckedCreateNestedManyWithoutOwnerInput
+  workspaceMembers?: Prisma.WorkspaceMemberUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  documentsCreated?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatedByInput
+  documentsUpdated?: Prisma.DocumentUncheckedCreateNestedManyWithoutUpdatedByInput
+  commentsAuthored?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  tasksUpdated?: Prisma.TaskUncheckedCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserCreateOrConnectWithoutTasksCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutTasksCreatedInput, Prisma.UserUncheckedCreateWithoutTasksCreatedInput>
+}
+
+export type UserCreateWithoutTasksUpdatedInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  googleId?: string | null
+  name: string
+  avatar?: string | null
+  role?: $Enums.Role
+  provider?: $Enums.AuthProvider
+  isVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  workspacesOwned?: Prisma.WorkspaceCreateNestedManyWithoutOwnerInput
+  workspaceMembers?: Prisma.WorkspaceMemberCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.WorkspaceInvitationCreateNestedManyWithoutInvitedByInput
+  documentsCreated?: Prisma.DocumentCreateNestedManyWithoutCreatedByInput
+  documentsUpdated?: Prisma.DocumentCreateNestedManyWithoutUpdatedByInput
+  commentsAuthored?: Prisma.DocumentCommentCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutTasksUpdatedInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  googleId?: string | null
+  name: string
+  avatar?: string | null
+  role?: $Enums.Role
+  provider?: $Enums.AuthProvider
+  isVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  workspacesOwned?: Prisma.WorkspaceUncheckedCreateNestedManyWithoutOwnerInput
+  workspaceMembers?: Prisma.WorkspaceMemberUncheckedCreateNestedManyWithoutUserInput
+  sentInvitations?: Prisma.WorkspaceInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  documentsCreated?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatedByInput
+  documentsUpdated?: Prisma.DocumentUncheckedCreateNestedManyWithoutUpdatedByInput
+  commentsAuthored?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutAuthorInput
+  tasksAssigned?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  tasksCreated?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutTasksUpdatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutTasksUpdatedInput, Prisma.UserUncheckedCreateWithoutTasksUpdatedInput>
+}
+
+export type UserUpsertWithoutTasksAssignedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutTasksAssignedInput, Prisma.UserUncheckedUpdateWithoutTasksAssignedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutTasksAssignedInput, Prisma.UserUncheckedCreateWithoutTasksAssignedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutTasksAssignedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutTasksAssignedInput, Prisma.UserUncheckedUpdateWithoutTasksAssignedInput>
+}
+
+export type UserUpdateWithoutTasksAssignedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  provider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  workspacesOwned?: Prisma.WorkspaceUpdateManyWithoutOwnerNestedInput
+  workspaceMembers?: Prisma.WorkspaceMemberUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
+  documentsCreated?: Prisma.DocumentUpdateManyWithoutCreatedByNestedInput
+  documentsUpdated?: Prisma.DocumentUpdateManyWithoutUpdatedByNestedInput
+  commentsAuthored?: Prisma.DocumentCommentUpdateManyWithoutAuthorNestedInput
+  tasksCreated?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutTasksAssignedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  provider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  workspacesOwned?: Prisma.WorkspaceUncheckedUpdateManyWithoutOwnerNestedInput
+  workspaceMembers?: Prisma.WorkspaceMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  documentsCreated?: Prisma.DocumentUncheckedUpdateManyWithoutCreatedByNestedInput
+  documentsUpdated?: Prisma.DocumentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commentsAuthored?: Prisma.DocumentCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  tasksCreated?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  tasksUpdated?: Prisma.TaskUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUpsertWithoutTasksCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutTasksCreatedInput, Prisma.UserUncheckedUpdateWithoutTasksCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutTasksCreatedInput, Prisma.UserUncheckedCreateWithoutTasksCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutTasksCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutTasksCreatedInput, Prisma.UserUncheckedUpdateWithoutTasksCreatedInput>
+}
+
+export type UserUpdateWithoutTasksCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  provider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  workspacesOwned?: Prisma.WorkspaceUpdateManyWithoutOwnerNestedInput
+  workspaceMembers?: Prisma.WorkspaceMemberUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
+  documentsCreated?: Prisma.DocumentUpdateManyWithoutCreatedByNestedInput
+  documentsUpdated?: Prisma.DocumentUpdateManyWithoutUpdatedByNestedInput
+  commentsAuthored?: Prisma.DocumentCommentUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  tasksUpdated?: Prisma.TaskUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutTasksCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  provider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  workspacesOwned?: Prisma.WorkspaceUncheckedUpdateManyWithoutOwnerNestedInput
+  workspaceMembers?: Prisma.WorkspaceMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  documentsCreated?: Prisma.DocumentUncheckedUpdateManyWithoutCreatedByNestedInput
+  documentsUpdated?: Prisma.DocumentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commentsAuthored?: Prisma.DocumentCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  tasksUpdated?: Prisma.TaskUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUpsertWithoutTasksUpdatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutTasksUpdatedInput, Prisma.UserUncheckedUpdateWithoutTasksUpdatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutTasksUpdatedInput, Prisma.UserUncheckedCreateWithoutTasksUpdatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutTasksUpdatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutTasksUpdatedInput, Prisma.UserUncheckedUpdateWithoutTasksUpdatedInput>
+}
+
+export type UserUpdateWithoutTasksUpdatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  provider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  workspacesOwned?: Prisma.WorkspaceUpdateManyWithoutOwnerNestedInput
+  workspaceMembers?: Prisma.WorkspaceMemberUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.WorkspaceInvitationUpdateManyWithoutInvitedByNestedInput
+  documentsCreated?: Prisma.DocumentUpdateManyWithoutCreatedByNestedInput
+  documentsUpdated?: Prisma.DocumentUpdateManyWithoutUpdatedByNestedInput
+  commentsAuthored?: Prisma.DocumentCommentUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutTasksUpdatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  provider?: Prisma.EnumAuthProviderFieldUpdateOperationsInput | $Enums.AuthProvider
+  isVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  workspacesOwned?: Prisma.WorkspaceUncheckedUpdateManyWithoutOwnerNestedInput
+  workspaceMembers?: Prisma.WorkspaceMemberUncheckedUpdateManyWithoutUserNestedInput
+  sentInvitations?: Prisma.WorkspaceInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  documentsCreated?: Prisma.DocumentUncheckedUpdateManyWithoutCreatedByNestedInput
+  documentsUpdated?: Prisma.DocumentUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commentsAuthored?: Prisma.DocumentCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  tasksAssigned?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  tasksCreated?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 
@@ -1298,6 +1776,9 @@ export type UserCountOutputType = {
   documentsCreated: number
   documentsUpdated: number
   commentsAuthored: number
+  tasksAssigned: number
+  tasksCreated: number
+  tasksUpdated: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1308,6 +1789,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   documentsCreated?: boolean | UserCountOutputTypeCountDocumentsCreatedArgs
   documentsUpdated?: boolean | UserCountOutputTypeCountDocumentsUpdatedArgs
   commentsAuthored?: boolean | UserCountOutputTypeCountCommentsAuthoredArgs
+  tasksAssigned?: boolean | UserCountOutputTypeCountTasksAssignedArgs
+  tasksCreated?: boolean | UserCountOutputTypeCountTasksCreatedArgs
+  tasksUpdated?: boolean | UserCountOutputTypeCountTasksUpdatedArgs
 }
 
 /**
@@ -1369,6 +1853,27 @@ export type UserCountOutputTypeCountCommentsAuthoredArgs<ExtArgs extends runtime
   where?: Prisma.DocumentCommentWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountTasksAssignedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountTasksCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountTasksUpdatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1389,6 +1894,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   documentsCreated?: boolean | Prisma.User$documentsCreatedArgs<ExtArgs>
   documentsUpdated?: boolean | Prisma.User$documentsUpdatedArgs<ExtArgs>
   commentsAuthored?: boolean | Prisma.User$commentsAuthoredArgs<ExtArgs>
+  tasksAssigned?: boolean | Prisma.User$tasksAssignedArgs<ExtArgs>
+  tasksCreated?: boolean | Prisma.User$tasksCreatedArgs<ExtArgs>
+  tasksUpdated?: boolean | Prisma.User$tasksUpdatedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1443,6 +1951,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   documentsCreated?: boolean | Prisma.User$documentsCreatedArgs<ExtArgs>
   documentsUpdated?: boolean | Prisma.User$documentsUpdatedArgs<ExtArgs>
   commentsAuthored?: boolean | Prisma.User$commentsAuthoredArgs<ExtArgs>
+  tasksAssigned?: boolean | Prisma.User$tasksAssignedArgs<ExtArgs>
+  tasksCreated?: boolean | Prisma.User$tasksCreatedArgs<ExtArgs>
+  tasksUpdated?: boolean | Prisma.User$tasksUpdatedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1458,6 +1969,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     documentsCreated: Prisma.$DocumentPayload<ExtArgs>[]
     documentsUpdated: Prisma.$DocumentPayload<ExtArgs>[]
     commentsAuthored: Prisma.$DocumentCommentPayload<ExtArgs>[]
+    tasksAssigned: Prisma.$TaskPayload<ExtArgs>[]
+    tasksCreated: Prisma.$TaskPayload<ExtArgs>[]
+    tasksUpdated: Prisma.$TaskPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1872,6 +2386,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   documentsCreated<T extends Prisma.User$documentsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$documentsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   documentsUpdated<T extends Prisma.User$documentsUpdatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$documentsUpdatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   commentsAuthored<T extends Prisma.User$commentsAuthoredArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$commentsAuthoredArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tasksAssigned<T extends Prisma.User$tasksAssignedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$tasksAssignedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tasksCreated<T extends Prisma.User$tasksCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$tasksCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tasksUpdated<T extends Prisma.User$tasksUpdatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$tasksUpdatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2470,6 +2987,78 @@ export type User$commentsAuthoredArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.DocumentCommentScalarFieldEnum | Prisma.DocumentCommentScalarFieldEnum[]
+}
+
+/**
+ * User.tasksAssigned
+ */
+export type User$tasksAssignedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Task
+   */
+  select?: Prisma.TaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Task
+   */
+  omit?: Prisma.TaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskInclude<ExtArgs> | null
+  where?: Prisma.TaskWhereInput
+  orderBy?: Prisma.TaskOrderByWithRelationInput | Prisma.TaskOrderByWithRelationInput[]
+  cursor?: Prisma.TaskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[]
+}
+
+/**
+ * User.tasksCreated
+ */
+export type User$tasksCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Task
+   */
+  select?: Prisma.TaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Task
+   */
+  omit?: Prisma.TaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskInclude<ExtArgs> | null
+  where?: Prisma.TaskWhereInput
+  orderBy?: Prisma.TaskOrderByWithRelationInput | Prisma.TaskOrderByWithRelationInput[]
+  cursor?: Prisma.TaskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[]
+}
+
+/**
+ * User.tasksUpdated
+ */
+export type User$tasksUpdatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Task
+   */
+  select?: Prisma.TaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Task
+   */
+  omit?: Prisma.TaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskInclude<ExtArgs> | null
+  where?: Prisma.TaskWhereInput
+  orderBy?: Prisma.TaskOrderByWithRelationInput | Prisma.TaskOrderByWithRelationInput[]
+  cursor?: Prisma.TaskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[]
 }
 
 /**

@@ -222,6 +222,7 @@ export type DocumentWhereInput = {
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   updatedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   comments?: Prisma.DocumentCommentListRelationFilter
+  tasks?: Prisma.TaskListRelationFilter
 }
 
 export type DocumentOrderByWithRelationInput = {
@@ -239,6 +240,7 @@ export type DocumentOrderByWithRelationInput = {
   createdBy?: Prisma.UserOrderByWithRelationInput
   updatedBy?: Prisma.UserOrderByWithRelationInput
   comments?: Prisma.DocumentCommentOrderByRelationAggregateInput
+  tasks?: Prisma.TaskOrderByRelationAggregateInput
 }
 
 export type DocumentWhereUniqueInput = Prisma.AtLeast<{
@@ -259,6 +261,7 @@ export type DocumentWhereUniqueInput = Prisma.AtLeast<{
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   updatedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   comments?: Prisma.DocumentCommentListRelationFilter
+  tasks?: Prisma.TaskListRelationFilter
 }, "id">
 
 export type DocumentOrderByWithAggregationInput = {
@@ -305,6 +308,7 @@ export type DocumentCreateInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutDocumentsCreatedInput
   updatedBy: Prisma.UserCreateNestedOneWithoutDocumentsUpdatedInput
   comments?: Prisma.DocumentCommentCreateNestedManyWithoutDocumentInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutLinkedDocInput
 }
 
 export type DocumentUncheckedCreateInput = {
@@ -319,6 +323,7 @@ export type DocumentUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   comments?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutDocumentInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutLinkedDocInput
 }
 
 export type DocumentUpdateInput = {
@@ -333,6 +338,7 @@ export type DocumentUpdateInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutDocumentsCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneRequiredWithoutDocumentsUpdatedNestedInput
   comments?: Prisma.DocumentCommentUpdateManyWithoutDocumentNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutLinkedDocNestedInput
 }
 
 export type DocumentUncheckedUpdateInput = {
@@ -347,6 +353,7 @@ export type DocumentUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comments?: Prisma.DocumentCommentUncheckedUpdateManyWithoutDocumentNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutLinkedDocNestedInput
 }
 
 export type DocumentCreateManyInput = {
@@ -435,6 +442,11 @@ export type DocumentMinOrderByAggregateInput = {
 export type DocumentScalarRelationFilter = {
   is?: Prisma.DocumentWhereInput
   isNot?: Prisma.DocumentWhereInput
+}
+
+export type DocumentNullableScalarRelationFilter = {
+  is?: Prisma.DocumentWhereInput | null
+  isNot?: Prisma.DocumentWhereInput | null
 }
 
 export type DocumentCreateNestedManyWithoutCreatedByInput = {
@@ -581,6 +593,22 @@ export type DocumentUpdateOneRequiredWithoutCommentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutCommentsInput, Prisma.DocumentUpdateWithoutCommentsInput>, Prisma.DocumentUncheckedUpdateWithoutCommentsInput>
 }
 
+export type DocumentCreateNestedOneWithoutTasksInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutTasksInput, Prisma.DocumentUncheckedCreateWithoutTasksInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutTasksInput
+  connect?: Prisma.DocumentWhereUniqueInput
+}
+
+export type DocumentUpdateOneWithoutTasksNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutTasksInput, Prisma.DocumentUncheckedCreateWithoutTasksInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutTasksInput
+  upsert?: Prisma.DocumentUpsertWithoutTasksInput
+  disconnect?: Prisma.DocumentWhereInput | boolean
+  delete?: Prisma.DocumentWhereInput | boolean
+  connect?: Prisma.DocumentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutTasksInput, Prisma.DocumentUpdateWithoutTasksInput>, Prisma.DocumentUncheckedUpdateWithoutTasksInput>
+}
+
 export type DocumentCreateWithoutCreatedByInput = {
   id?: string
   title?: string
@@ -592,6 +620,7 @@ export type DocumentCreateWithoutCreatedByInput = {
   workspace: Prisma.WorkspaceCreateNestedOneWithoutDocumentsInput
   updatedBy: Prisma.UserCreateNestedOneWithoutDocumentsUpdatedInput
   comments?: Prisma.DocumentCommentCreateNestedManyWithoutDocumentInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutLinkedDocInput
 }
 
 export type DocumentUncheckedCreateWithoutCreatedByInput = {
@@ -605,6 +634,7 @@ export type DocumentUncheckedCreateWithoutCreatedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   comments?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutDocumentInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutLinkedDocInput
 }
 
 export type DocumentCreateOrConnectWithoutCreatedByInput = {
@@ -628,6 +658,7 @@ export type DocumentCreateWithoutUpdatedByInput = {
   workspace: Prisma.WorkspaceCreateNestedOneWithoutDocumentsInput
   createdBy: Prisma.UserCreateNestedOneWithoutDocumentsCreatedInput
   comments?: Prisma.DocumentCommentCreateNestedManyWithoutDocumentInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutLinkedDocInput
 }
 
 export type DocumentUncheckedCreateWithoutUpdatedByInput = {
@@ -641,6 +672,7 @@ export type DocumentUncheckedCreateWithoutUpdatedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   comments?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutDocumentInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutLinkedDocInput
 }
 
 export type DocumentCreateOrConnectWithoutUpdatedByInput = {
@@ -712,6 +744,7 @@ export type DocumentCreateWithoutWorkspaceInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutDocumentsCreatedInput
   updatedBy: Prisma.UserCreateNestedOneWithoutDocumentsUpdatedInput
   comments?: Prisma.DocumentCommentCreateNestedManyWithoutDocumentInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutLinkedDocInput
 }
 
 export type DocumentUncheckedCreateWithoutWorkspaceInput = {
@@ -725,6 +758,7 @@ export type DocumentUncheckedCreateWithoutWorkspaceInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   comments?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutDocumentInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutLinkedDocInput
 }
 
 export type DocumentCreateOrConnectWithoutWorkspaceInput = {
@@ -764,6 +798,7 @@ export type DocumentCreateWithoutCommentsInput = {
   workspace: Prisma.WorkspaceCreateNestedOneWithoutDocumentsInput
   createdBy: Prisma.UserCreateNestedOneWithoutDocumentsCreatedInput
   updatedBy: Prisma.UserCreateNestedOneWithoutDocumentsUpdatedInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutLinkedDocInput
 }
 
 export type DocumentUncheckedCreateWithoutCommentsInput = {
@@ -777,6 +812,7 @@ export type DocumentUncheckedCreateWithoutCommentsInput = {
   updatedById: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutLinkedDocInput
 }
 
 export type DocumentCreateOrConnectWithoutCommentsInput = {
@@ -806,6 +842,7 @@ export type DocumentUpdateWithoutCommentsInput = {
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutDocumentsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutDocumentsCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneRequiredWithoutDocumentsUpdatedNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutLinkedDocNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutCommentsInput = {
@@ -819,6 +856,79 @@ export type DocumentUncheckedUpdateWithoutCommentsInput = {
   updatedById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutLinkedDocNestedInput
+}
+
+export type DocumentCreateWithoutTasksInput = {
+  id?: string
+  title?: string
+  contentJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  yjsState?: runtime.Bytes | null
+  contentText?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  workspace: Prisma.WorkspaceCreateNestedOneWithoutDocumentsInput
+  createdBy: Prisma.UserCreateNestedOneWithoutDocumentsCreatedInput
+  updatedBy: Prisma.UserCreateNestedOneWithoutDocumentsUpdatedInput
+  comments?: Prisma.DocumentCommentCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentUncheckedCreateWithoutTasksInput = {
+  id?: string
+  workspaceId: string
+  title?: string
+  contentJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  yjsState?: runtime.Bytes | null
+  contentText?: string
+  createdById: string
+  updatedById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  comments?: Prisma.DocumentCommentUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentCreateOrConnectWithoutTasksInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutTasksInput, Prisma.DocumentUncheckedCreateWithoutTasksInput>
+}
+
+export type DocumentUpsertWithoutTasksInput = {
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutTasksInput, Prisma.DocumentUncheckedUpdateWithoutTasksInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutTasksInput, Prisma.DocumentUncheckedCreateWithoutTasksInput>
+  where?: Prisma.DocumentWhereInput
+}
+
+export type DocumentUpdateToOneWithWhereWithoutTasksInput = {
+  where?: Prisma.DocumentWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutTasksInput, Prisma.DocumentUncheckedUpdateWithoutTasksInput>
+}
+
+export type DocumentUpdateWithoutTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  contentJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  yjsState?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  contentText?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutDocumentsNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutDocumentsCreatedNestedInput
+  updatedBy?: Prisma.UserUpdateOneRequiredWithoutDocumentsUpdatedNestedInput
+  comments?: Prisma.DocumentCommentUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  workspaceId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  contentJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  yjsState?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  contentText?: Prisma.StringFieldUpdateOperationsInput | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  comments?: Prisma.DocumentCommentUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentCreateManyCreatedByInput = {
@@ -856,6 +966,7 @@ export type DocumentUpdateWithoutCreatedByInput = {
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutDocumentsNestedInput
   updatedBy?: Prisma.UserUpdateOneRequiredWithoutDocumentsUpdatedNestedInput
   comments?: Prisma.DocumentCommentUpdateManyWithoutDocumentNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutLinkedDocNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutCreatedByInput = {
@@ -869,6 +980,7 @@ export type DocumentUncheckedUpdateWithoutCreatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comments?: Prisma.DocumentCommentUncheckedUpdateManyWithoutDocumentNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutLinkedDocNestedInput
 }
 
 export type DocumentUncheckedUpdateManyWithoutCreatedByInput = {
@@ -894,6 +1006,7 @@ export type DocumentUpdateWithoutUpdatedByInput = {
   workspace?: Prisma.WorkspaceUpdateOneRequiredWithoutDocumentsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutDocumentsCreatedNestedInput
   comments?: Prisma.DocumentCommentUpdateManyWithoutDocumentNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutLinkedDocNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutUpdatedByInput = {
@@ -907,6 +1020,7 @@ export type DocumentUncheckedUpdateWithoutUpdatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comments?: Prisma.DocumentCommentUncheckedUpdateManyWithoutDocumentNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutLinkedDocNestedInput
 }
 
 export type DocumentUncheckedUpdateManyWithoutUpdatedByInput = {
@@ -944,6 +1058,7 @@ export type DocumentUpdateWithoutWorkspaceInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutDocumentsCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneRequiredWithoutDocumentsUpdatedNestedInput
   comments?: Prisma.DocumentCommentUpdateManyWithoutDocumentNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutLinkedDocNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutWorkspaceInput = {
@@ -957,6 +1072,7 @@ export type DocumentUncheckedUpdateWithoutWorkspaceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comments?: Prisma.DocumentCommentUncheckedUpdateManyWithoutDocumentNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutLinkedDocNestedInput
 }
 
 export type DocumentUncheckedUpdateManyWithoutWorkspaceInput = {
@@ -978,10 +1094,12 @@ export type DocumentUncheckedUpdateManyWithoutWorkspaceInput = {
 
 export type DocumentCountOutputType = {
   comments: number
+  tasks: number
 }
 
 export type DocumentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   comments?: boolean | DocumentCountOutputTypeCountCommentsArgs
+  tasks?: boolean | DocumentCountOutputTypeCountTasksArgs
 }
 
 /**
@@ -1001,6 +1119,13 @@ export type DocumentCountOutputTypeCountCommentsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.DocumentCommentWhereInput
 }
 
+/**
+ * DocumentCountOutputType without action
+ */
+export type DocumentCountOutputTypeCountTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskWhereInput
+}
+
 
 export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1017,6 +1142,7 @@ export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   updatedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   comments?: boolean | Prisma.Document$commentsArgs<ExtArgs>
+  tasks?: boolean | Prisma.Document$tasksArgs<ExtArgs>
   _count?: boolean | Prisma.DocumentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["document"]>
 
@@ -1071,6 +1197,7 @@ export type DocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   updatedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   comments?: boolean | Prisma.Document$commentsArgs<ExtArgs>
+  tasks?: boolean | Prisma.Document$tasksArgs<ExtArgs>
   _count?: boolean | Prisma.DocumentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DocumentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1091,6 +1218,7 @@ export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     createdBy: Prisma.$UserPayload<ExtArgs>
     updatedBy: Prisma.$UserPayload<ExtArgs>
     comments: Prisma.$DocumentCommentPayload<ExtArgs>[]
+    tasks: Prisma.$TaskPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1501,6 +1629,7 @@ export interface Prisma__DocumentClient<T, Null = never, ExtArgs extends runtime
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   updatedBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   comments<T extends Prisma.Document$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tasks<T extends Prisma.Document$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1962,6 +2091,30 @@ export type Document$commentsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.DocumentCommentScalarFieldEnum | Prisma.DocumentCommentScalarFieldEnum[]
+}
+
+/**
+ * Document.tasks
+ */
+export type Document$tasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Task
+   */
+  select?: Prisma.TaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Task
+   */
+  omit?: Prisma.TaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskInclude<ExtArgs> | null
+  where?: Prisma.TaskWhereInput
+  orderBy?: Prisma.TaskOrderByWithRelationInput | Prisma.TaskOrderByWithRelationInput[]
+  cursor?: Prisma.TaskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[]
 }
 
 /**
