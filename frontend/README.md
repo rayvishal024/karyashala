@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Karyashala frontend
 
-## Getting Started
+The Karyashala frontend is a Next.js App Router application. It contains the
+public landing page, authentication screens, workspace dashboard, documents,
+and task boards.
 
-First, run the development server:
+## Local development
+
+Use Node.js 20.9 or later and pnpm. From the repository root:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp frontend/.env.example frontend/.env.local
+pnpm install
+pnpm -C frontend dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The frontend expects the backend API to be running at the URL configured by
+`NEXT_PUBLIC_API_URL`. The default is `http://localhost:5000/api/v1`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Required | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | Yes | Public URL of the Karyashala API, including its `/api/v1` prefix. |
+| `NEXT_PUBLIC_SITE_URL` | For social metadata | Public origin of the deployed frontend, such as `https://karyashala.example.com`. Set this to the real deployment origin. Vercel deployments can use `VERCEL_URL` when this is unset. |
 
-## Learn More
+`NEXT_PUBLIC_SITE_URL` is used as the metadata base for absolute Open Graph and
+Twitter image URLs. If no public origin is configured, those image URLs are
+omitted rather than generated with a localhost URL.
 
-To learn more about Next.js, take a look at the following resources:
+## Checks and production build
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+pnpm -C frontend exec tsc --noEmit
+pnpm -C frontend lint
+pnpm -C frontend build
+pnpm -C frontend start
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`pnpm -C frontend lint` checks the whole frontend. Fix reported lint issues
+before deploying.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The App Router includes root loading, not-found, route error, and global error
+boundaries. Public PWA and crawler metadata are served from the App Router
+manifest, robots, and sitemap routes. The sitemap and robots sitemap reference
+use `NEXT_PUBLIC_SITE_URL` or Vercel's deployment URL.

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const AUTH_PAGES = ["/login", "/register"];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
      const { pathname } = request.nextUrl;
      const hasAccessToken = request.cookies.has("access_token");
      const isAuthPage = AUTH_PAGES.includes(pathname);
