@@ -48,6 +48,42 @@ html.dark {
   --success-text: #34d399;
 }
 
+.landing-page {
+  --bg-canvas: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-hover: #f1f5f9;
+  --border-hairline: #e2e8f0;
+  --border-input: #cbd5e1;
+  --border-focus: #0f172a;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --cta-bg: #10b981;
+  --cta-hover: #059669;
+  --cta-fg: #0f172a;
+  --accent-warm: #10b981;
+  --success-text: #059669;
+}
+
+html.dark .landing-page {
+  --bg-canvas: #0f172a;
+  --bg-surface: #111c31;
+  --bg-subtle: #17243b;
+  --bg-hover: #1e2d45;
+  --border-hairline: #26344c;
+  --border-input: #33445f;
+  --border-focus: #f8fafc;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --cta-bg: #10b981;
+  --cta-hover: #34d399;
+  --cta-fg: #0f172a;
+  --accent-warm: #10b981;
+  --success-text: #34d399;
+}
+
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);

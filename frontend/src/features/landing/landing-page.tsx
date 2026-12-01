@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowDown,
   ArrowRight,
@@ -100,6 +101,31 @@ const architecture = [
     detail: "Mutations enforced by membership",
   },
 ];
+
+function BrandLogo({ footer = false }: { footer?: boolean }) {
+  const heightClass = footer ? "h-6" : "h-8";
+
+  return (
+    <>
+      <Image
+        src="/brand/karyashala-logo-light.svg"
+        alt="Karyashala"
+        width={1003}
+        height={180}
+        priority={!footer}
+        className={`${heightClass} w-auto dark:hidden`}
+      />
+      <Image
+        src="/brand/karyashala-logo-dark.svg"
+        alt="Karyashala"
+        width={1003}
+        height={180}
+        priority={!footer}
+        className={`hidden ${heightClass} w-auto dark:block`}
+      />
+    </>
+  );
+}
 
 function ProductPreview({ activeTab }: { activeTab: PreviewTab }) {
   return (
@@ -453,7 +479,7 @@ export function LandingPage() {
     : "/register?redirect=%2Fdashboard";
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+    <div className="landing-page min-h-screen" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
       <header
         className="sticky top-0 z-30 border-b"
         style={{
@@ -462,14 +488,8 @@ export function LandingPage() {
         }}
       >
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Karyashala home">
-            <span
-              className="flex h-7 w-7 items-center justify-center rounded-md text-xs font-semibold"
-              style={{ backgroundColor: "var(--cta-bg)", color: "var(--cta-fg)" }}
-            >
-              K
-            </span>
-            <span className="text-sm font-semibold tracking-tight">Karyashala</span>
+          <Link href="/" className="flex shrink-0 items-center" aria-label="Karyashala home">
+            <BrandLogo />
           </Link>
           <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
             <a className="text-xs transition-colors hover:text-[var(--text-primary)]" style={{ color: "var(--text-secondary)" }} href="#capabilities">
@@ -493,7 +513,7 @@ export function LandingPage() {
             </Link>
             <Link
               href={workspaceHref}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[11px] font-semibold transition-colors"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[11px] font-semibold transition-colors hover:bg-[var(--cta-hover)]"
               style={{ backgroundColor: "var(--cta-bg)", color: "var(--cta-fg)" }}
             >
               {isAuthenticated ? "Open Workspace" : "Start Free"}
@@ -532,7 +552,7 @@ export function LandingPage() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href={workspaceHref}
-                className="inline-flex h-10 items-center gap-2 rounded-md px-4 text-xs font-semibold transition-colors"
+                className="inline-flex h-10 items-center gap-2 rounded-md px-4 text-xs font-semibold transition-colors hover:bg-[var(--cta-hover)]"
                 style={{ backgroundColor: "var(--cta-bg)", color: "var(--cta-fg)" }}
               >
                 {isAuthenticated ? "Open Workspace" : "Create a workspace"}
@@ -731,7 +751,7 @@ export function LandingPage() {
             </div>
             <Link
               href={workspaceHref}
-              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-md px-4 text-xs font-semibold transition-colors"
+              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-md px-4 text-xs font-semibold transition-colors hover:bg-[var(--cta-hover)]"
               style={{ backgroundColor: "var(--cta-bg)", color: "var(--cta-fg)" }}
             >
               {isAuthenticated ? "Open Workspace" : "Create a workspace"}
@@ -744,14 +764,8 @@ export function LandingPage() {
       <footer className="border-t" style={{ borderColor: "var(--border-hairline)" }}>
         <div className="mx-auto flex max-w-7xl flex-col gap-7 px-4 py-8 sm:px-6 md:flex-row md:items-end md:justify-between lg:px-8">
           <div className="max-w-sm">
-            <Link href="/" className="flex w-fit items-center gap-2">
-              <span
-                className="flex h-6 w-6 items-center justify-center rounded text-[10px] font-semibold"
-                style={{ backgroundColor: "var(--cta-bg)", color: "var(--cta-fg)" }}
-              >
-                K
-              </span>
-              <span className="text-xs font-semibold">Karyashala</span>
+            <Link href="/" className="flex w-fit items-center">
+              <BrandLogo footer />
             </Link>
             <p className="mt-2 text-[10px] leading-5" style={{ color: "var(--text-muted)" }}>
               Multiplayer docs and real-time Kanban boards in one role-aware workspace.
