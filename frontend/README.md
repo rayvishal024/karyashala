@@ -66,6 +66,8 @@ frontend callback settings there.
 | Route | Purpose |
 | --- | --- |
 | `/` | Public product landing page |
+| `/privacy` | Public Privacy Policy, including Google API data handling |
+| `/terms` | Public Terms of Service |
 | `/login`, `/register` | Account access |
 | `/dashboard` | Workspace selection and creation |
 | `/w/[slug]` | Workspace overview |

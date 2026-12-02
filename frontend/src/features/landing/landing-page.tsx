@@ -778,6 +778,12 @@ export function LandingPage() {
             <Link href="/register" className="text-[10px] hover:text-[var(--text-primary)]" style={{ color: "var(--text-secondary)" }}>
               Create account
             </Link>
+            <Link href="/privacy" className="text-[10px] hover:text-[var(--text-primary)]" style={{ color: "var(--text-secondary)" }}>
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="text-[10px] hover:text-[var(--text-primary)]" style={{ color: "var(--text-secondary)" }}>
+              Terms of Service
+            </Link>
             <a href="#capabilities" className="text-[10px] hover:text-[var(--text-primary)]" style={{ color: "var(--text-secondary)" }}>
               Capabilities
             </a>
