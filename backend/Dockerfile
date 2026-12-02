@@ -17,7 +17,6 @@ COPY . .
 ENV DATABASE_URL="postgresql://postgres:postgres@localhost:5432/karyashala"
 RUN pnpm prisma generate
 RUN pnpm build
-RUN pnpm prune --prod && pnpm add prisma@7.10.1 --prod
 
 # --- Stage 3: Production Runner ---
 FROM node:22-alpine AS runner
@@ -35,6 +34,7 @@ COPY --from=builder --chown=expressjs:nodejs /app/node_modules ./node_modules
 COPY --from=builder --chown=expressjs:nodejs /app/dist ./dist
 COPY --from=builder --chown=expressjs:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=expressjs:nodejs /app/prisma.config.ts ./
+COPY --from=builder --chown=expressjs:nodejs /app/tsconfig.json ./
 
 USER expressjs
 
