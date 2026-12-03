@@ -5,6 +5,10 @@ on:
     branches:
       - main
 
+concurrency:
+  group: deploy-karyashala-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   REGISTRY: ghcr.io
 
@@ -79,6 +83,6 @@ jobs:
             echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
             cd /home/deploy/karyashala
             git pull origin main
-            IMAGE_PREFIX="${{ steps.meta.outputs.image_prefix }}" docker compose pull backend frontend
+            IMAGE_PREFIX="${{ steps.meta.outputs.image_prefix }}" docker compose pull --quiet backend frontend
             IMAGE_PREFIX="${{ steps.meta.outputs.image_prefix }}" docker compose up -d --remove-orphans
             docker image prune -f
