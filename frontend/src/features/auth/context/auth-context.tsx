@@ -23,6 +23,15 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+async function getCurrentUser(): Promise<User | null> {
+     try {
+          const data = await authApi.getMe();
+          return data.user;
+     } catch {
+          return null;
+     }
+}
+
 function getSafeRedirect(redirectTo?: string | null): string {
      if (redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")) {
           return redirectTo;
@@ -36,19 +45,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
      const router = useRouter();
 
      const refreshUser = useCallback(async () => {
-          try {
-               const data = await authApi.getMe();
-               setUser(data.user);
-          } catch {
-               setUser(null);
-          } finally {
-               setIsLoading(false);
-          }
+          setUser(await getCurrentUser());
+          setIsLoading(false);
      }, []);
 
      useEffect(() => {
-          refreshUser();
-     }, [refreshUser]);
+          let active = true;
+          getCurrentUser().then((currentUser) => {
+               if (!active) return;
+               setUser(currentUser);
+               setIsLoading(false);
+          });
+          return () => {
+               active = false;
+          };
+     }, []);
 
      const login = async (payload: LoginPayload, redirectTo?: string | null) => {
           const data = await authApi.login(payload);

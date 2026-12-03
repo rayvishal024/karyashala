@@ -6,7 +6,7 @@ import {
      useCallback,
      useContext,
      useEffect,
-     useState,
+     useSyncExternalStore,
      type ReactNode,
 } from "react";
 
@@ -19,7 +19,31 @@ interface ThemeContextValue {
 }
 
 const STORAGE_KEY = "karyashala-theme";
+const THEME_CHANGE_EVENT = "karyashala-theme-change";
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
+
+function getStoredTheme(): ResolvedTheme {
+     const saved = window.localStorage.getItem(STORAGE_KEY);
+     return saved === "light" || saved === "dark" ? saved : "dark";
+}
+
+function getServerTheme(): ResolvedTheme {
+     return "dark";
+}
+
+function subscribeToTheme(onStoreChange: () => void) {
+     const handleStorage = (event: StorageEvent) => {
+          if (event.key === STORAGE_KEY || event.key === null) {
+               onStoreChange();
+          }
+     };
+     window.addEventListener("storage", handleStorage);
+     window.addEventListener(THEME_CHANGE_EVENT, onStoreChange);
+     return () => {
+          window.removeEventListener("storage", handleStorage);
+          window.removeEventListener(THEME_CHANGE_EVENT, onStoreChange);
+     };
+}
 
 function applyTheme(next: ResolvedTheme) {
      const root = document.documentElement;
@@ -29,30 +53,25 @@ function applyTheme(next: ResolvedTheme) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-     const [theme, setThemeState] = useState<ResolvedTheme>("dark");
+     const theme = useSyncExternalStore(
+          subscribeToTheme,
+          getStoredTheme,
+          getServerTheme,
+     );
 
      useEffect(() => {
-          const saved = window.localStorage.getItem(STORAGE_KEY);
-          const initial: ResolvedTheme =
-               saved === "light" || saved === "dark" ? saved : "dark";
-          setThemeState(initial);
-          applyTheme(initial);
-     }, []);
+          applyTheme(theme);
+     }, [theme]);
 
      const setTheme = useCallback((next: ResolvedTheme) => {
-          setThemeState(next);
           window.localStorage.setItem(STORAGE_KEY, next);
           applyTheme(next);
+          window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
      }, []);
 
      const toggleTheme = useCallback(() => {
-          setThemeState((prev) => {
-               const next: ResolvedTheme = prev === "dark" ? "light" : "dark";
-               window.localStorage.setItem(STORAGE_KEY, next);
-               applyTheme(next);
-               return next;
-          });
-     }, []);
+          setTheme(theme === "dark" ? "light" : "dark");
+     }, [setTheme, theme]);
 
      return (
           <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>

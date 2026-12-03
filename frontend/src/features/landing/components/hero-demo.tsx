@@ -35,25 +35,26 @@ function Caret({ name, color }: { name: string; color: string }) {
      );
 }
 
-function DemoRun({ setDone }: { setDone: (done: boolean) => void }) {
-     const reduce = useReducedMotion();
+function DemoRun({
+     reduce,
+     setDone,
+}: {
+     reduce: boolean | null;
+     setDone: (done: boolean) => void;
+}) {
      const ref = useRef<HTMLDivElement>(null);
      const inView = useInView(ref, { once: true, amount: 0.35 });
-     const [phase, setPhase] = useState<Phase>(0);
+     const [animatedPhase, setAnimatedPhase] = useState<Phase>(0);
+     const phase: Phase = reduce ? 3 : animatedPhase;
      const move = reduce ? { duration: 0 } : ({ type: "spring", stiffness: 240, damping: 30 } as const);
 
      useEffect(() => {
-          if (reduce) {
-               setPhase(3);
-               setDone(true);
-               return;
-          }
-          if (!inView) return;
+          if (reduce || !inView) return;
           const timers = [
-               setTimeout(() => setPhase(1), 600),
-               setTimeout(() => setPhase(2), 1500),
+               setTimeout(() => setAnimatedPhase(1), 600),
+               setTimeout(() => setAnimatedPhase(2), 1500),
                setTimeout(() => {
-                    setPhase(3);
+                    setAnimatedPhase(3);
                     setDone(true);
                }, 2500),
           ];
@@ -212,15 +213,16 @@ function DemoRun({ setDone }: { setDone: (done: boolean) => void }) {
 export function HeroDemo() {
      const [run, setRun] = useState(0);
      const [done, setDone] = useState(false);
+     const reduce = useReducedMotion();
 
      return (
           <div>
-               <DemoRun key={run} setDone={setDone} />
+               <DemoRun key={run} reduce={reduce} setDone={setDone} />
                <div className="mt-3 flex items-center justify-between gap-4 text-sm text-muted">
                     <p className="font-medium text-ink">Select a line. It becomes a task.</p>
                     <button
                          type="button"
-                         disabled={!done}
+                         disabled={!done && !reduce}
                          onClick={() => {
                               setDone(false);
                               setRun((n) => n + 1);
