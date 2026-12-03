@@ -46,9 +46,7 @@ services:
       retries: 10
 
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: ${IMAGE_PREFIX}-backend:latest
     container_name: karyashala-backend-1
     restart: unless-stopped
     environment:
@@ -83,11 +81,7 @@ services:
       - karyashala_net
 
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+    image: ${IMAGE_PREFIX}-frontend:latest
     container_name: karyashala-frontend-1
     restart: unless-stopped
     environment:
