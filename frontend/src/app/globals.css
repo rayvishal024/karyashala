@@ -48,40 +48,97 @@ html.dark {
   --success-text: #34d399;
 }
 
-.landing-page {
-  --bg-canvas: #ffffff;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f8fafc;
-  --bg-hover: #f1f5f9;
-  --border-hairline: #e2e8f0;
-  --border-input: #cbd5e1;
-  --border-focus: #0f172a;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --cta-bg: #10b981;
-  --cta-hover: #059669;
-  --cta-fg: #0f172a;
-  --accent-warm: #10b981;
-  --success-text: #059669;
+/*
+  LANDING FOUNDATION: paste this block into globals.css, right after the `html.dark { ... }` block.
+
+  Then DELETE both of these blocks from globals.css:
+    .landing-page { ... }            (slate + emerald override)
+    html.dark .landing-page { ... }
+
+  The landing page now uses the same tokens as the product, so the page
+  and the app read as one brand. Nothing the app or the editor uses is changed.
+*/
+
+/* ---------- Extra tokens (landing only; the app ignores them) ---------- */
+
+:root {
+  /* --text-muted (#8a8279) is about 3.6:1 on the canvas, too faint for small text.
+     --text-quiet is the readable version for landing copy (about 4.7:1). */
+  --text-quiet: #6f685f;
+
+  /* --accent-warm (#d97706) is for fills: dots, cursors, link markers.
+     --accent-text is for amber used as text (about 4.7:1 on the canvas). */
+  --accent-text: #b45309;
+
+  /* Collaborator colors for the product visuals (cursors, avatars) */
+  --presence-1: #3b5bdb;
+  --presence-2: #2b8a5f;
+  --presence-3: #a63d8f;
 }
 
-html.dark .landing-page {
-  --bg-canvas: #0f172a;
-  --bg-surface: #111c31;
-  --bg-subtle: #17243b;
-  --bg-hover: #1e2d45;
-  --border-hairline: #26344c;
-  --border-input: #33445f;
-  --border-focus: #f8fafc;
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --cta-bg: #10b981;
-  --cta-hover: #34d399;
-  --cta-fg: #0f172a;
-  --accent-warm: #10b981;
-  --success-text: #34d399;
+html.dark {
+  --text-quiet: #9a9389;
+  --accent-text: #f59e0b;
+
+  --presence-1: #7f9bff;
+  --presence-2: #4ade9a;
+  --presence-3: #e879c8;
+}
+
+/* ---------- Tailwind v4 mapping: gives classes like bg-canvas, text-ink-2, border-hairline ---------- */
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-hover: var(--bg-hover);
+  --color-hairline: var(--border-hairline);
+  --color-ink: var(--text-primary);
+  --color-ink-2: var(--text-secondary);
+  --color-muted: var(--text-quiet);
+  --color-cta: var(--cta-bg);
+  --color-cta-hover: var(--cta-hover);
+  --color-cta-fg: var(--cta-fg);
+  --color-accent: var(--accent-warm);
+  --color-accent-text: var(--accent-text);
+  --color-presence-1: var(--presence-1);
+  --color-presence-2: var(--presence-2);
+  --color-presence-3: var(--presence-3);
+
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale for the landing page. Nothing on the page goes below text-xs (12px). */
+  --text-display: clamp(2.75rem, 1.5rem + 5vw, 5rem);
+  --text-display--line-height: 1.02;
+  --text-headline: clamp(1.875rem, 1.2rem + 2.4vw, 3rem);
+  --text-headline--line-height: 1.08;
+  --text-lead: 1.1875rem;
+  --text-lead--line-height: 1.6;
+}
+
+/* ---------- Behaviour defaults ---------- */
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.landing-page :focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Headlines use Bricolage's width and optical-size axes: slightly condensed, tight, sturdy. */
+.landing-page .font-display {
+  font-variation-settings: "wdth" 88;
+  font-optical-sizing: auto;
+  letter-spacing: -0.03em;
 }
 
 body {

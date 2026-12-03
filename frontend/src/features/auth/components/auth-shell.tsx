@@ -1,102 +1,68 @@
-"use client";
-
 import Link from "next/link";
-import { ShieldCheck, Layers, Users } from "lucide-react";
 import { ThemeToggle } from "@/shared/theme/theme-toggle";
+import { BrandLogo } from "@/features/landing/components/brand-logo";
 
-export function AuthShell({ children }: { children: React.ReactNode }) {
+const points = [
+     {
+          title: "Separate workspaces",
+          detail: "Docs, boards and members stay inside the workspace they belong to.",
+     },
+     {
+          title: "Invite by email or code",
+          detail: "Send a single-use email invite, or share a workspace code you can revoke at any time.",
+     },
+     {
+          title: "Clear roles",
+          detail: "Owner, Editor and Viewer, with one owner per workspace.",
+     },
+];
+
+type AuthShellProps = {
+     title: string;
+     subtitle: string;
+     footer: React.ReactNode;
+     children: React.ReactNode;
+};
+
+export function AuthShell({ title, subtitle, footer, children }: AuthShellProps) {
      return (
-          <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] lg:grid lg:grid-cols-12">
-               {/* Left Context Panel — Grounded Product Architecture */}
-               <aside className="hidden border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
-                    <div>
-                         <Link href="/" className="inline-flex items-center gap-2.5">
-                              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent-primary)] text-xs font-bold text-[var(--accent-primary-fg)]">
-                                   K
-                              </span>
-                              <span className="text-sm font-semibold tracking-tight">
-                                   Karyashala
-                              </span>
-                         </Link>
-
-                         <div className="mt-16 max-w-sm">
-                              <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                                   Multi-Tenant Workspace Engine
-                              </p>
-                              <h2 className="mt-3 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-                                   Isolated workspaces with explicit role boundaries.
-                              </h2>
-                              <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                                   Organize projects, members, and permissions inside dedicated
-                                   tenant boundaries built for fast daily execution.
-                              </p>
-                         </div>
-
-                         <div className="mt-10 space-y-4 border-t border-[var(--border-subtle)] pt-8">
-                              <div className="flex items-start gap-3">
-                                   <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
-                                   <div>
-                                        <p className="text-xs font-medium text-[var(--text-primary)]">
-                                             Strict Tenant Isolation
-                                        </p>
-                                        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                                             Every resource is scoped to its workspace and verified at the
-                                             API layer.
-                                        </p>
+          <div className="landing-page min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] lg:grid lg:grid-cols-[5fr_7fr]">
+               <aside className="hidden flex-col justify-between border-r border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-12 lg:flex">
+                    <Link href="/" aria-label="Karyashala home" className="inline-flex w-fit">
+                         <BrandLogo />
+                    </Link>
+                    <div className="max-w-sm">
+                         <h2 className="font-display text-4xl font-semibold leading-[1.1]">
+                              Your team’s docs and tasks, in one workspace.
+                         </h2>
+                         <dl className="mt-10 space-y-6">
+                              {points.map((p) => (
+                                   <div key={p.title}>
+                                        <dt className="text-base font-semibold">{p.title}</dt>
+                                        <dd className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">{p.detail}</dd>
                                    </div>
-                              </div>
-
-                              <div className="flex items-start gap-3">
-                                   <Users className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
-                                   <div>
-                                        <p className="text-xs font-medium text-[var(--text-primary)]">
-                                             Email &amp; Instant Link Invites
-                                        </p>
-                                        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                                             Invite teammates with single-use email tokens or revocable
-                                             workspace codes.
-                                        </p>
-                                   </div>
-                              </div>
-
-                              <div className="flex items-start gap-3">
-                                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
-                                   <div>
-                                        <p className="text-xs font-medium text-[var(--text-primary)]">
-                                             Least-Privilege Access
-                                        </p>
-                                        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                                             Clear Owner, Editor, and Viewer permissions with single-owner
-                                             governance.
-                                        </p>
-                                   </div>
-                              </div>
-                         </div>
+                              ))}
+                         </dl>
                     </div>
-
-                    <p className="text-xs text-[var(--text-muted)]">
-                         karyashala.tech
-                    </p>
+                    <p className="text-sm text-[var(--text-quiet)]">karyashala.tech</p>
                </aside>
 
-               {/* Right Auth Form Column */}
-               <div className="flex min-h-screen flex-col lg:col-span-7">
-                    <header className="flex items-center justify-between px-6 py-4">
-                         <Link href="/" className="inline-flex items-center gap-2 lg:hidden">
-                              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent-primary)] text-xs font-bold text-[var(--accent-primary-fg)]">
-                                   K
-                              </span>
-                              <span className="text-sm font-semibold tracking-tight">
-                                   Karyashala
-                              </span>
+               <div className="flex min-h-screen flex-col">
+                    <header className="flex items-center justify-between px-6 py-5 sm:px-10">
+                         <Link href="/" aria-label="Karyashala home" className="inline-flex lg:hidden">
+                              <BrandLogo />
                          </Link>
                          <div className="ml-auto">
                               <ThemeToggle />
                          </div>
                     </header>
-
-                    <main className="flex flex-1 items-center justify-center px-4 pb-12">
-                         <div className="w-full max-w-[380px]">{children}</div>
+                    <main className="flex flex-1 items-start justify-center px-6 pb-16 pt-6 sm:px-10 lg:items-center lg:pt-0">
+                         <div className="w-full max-w-[400px]">
+                              <h1 className="font-display text-3xl font-semibold">{title}</h1>
+                              <p className="mt-2 text-base text-[var(--text-secondary)]">{subtitle}</p>
+                              <div className="mt-8">{children}</div>
+                              <p className="mt-8 text-sm text-[var(--text-secondary)]">{footer}</p>
+                         </div>
                     </main>
                </div>
           </div>
