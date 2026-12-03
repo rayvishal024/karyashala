@@ -120,6 +120,14 @@ pnpm -C frontend start
 The production server listens on port `3000` by default. The project enables
 Next.js standalone output; run `start` against the matching build artifact.
 
+### CI and release workflow
+
+The GitHub Actions quality gate runs frontend TypeScript typechecking and
+ESLint for pull requests targeting `main` and pushes to `main`. A push to
+`main` that passes the gate also builds and publishes the frontend Docker
+image; the deployment job then updates the VPS. Pull requests do not publish
+images or deploy. The Docker image build runs the production Next.js build.
+
 ### Build the Docker image
 
 `NEXT_PUBLIC_API_URL` is a Docker build argument and must contain the URL users'

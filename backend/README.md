@@ -193,8 +193,24 @@ in the [repository README](../README.md).
 
 ## Operations and security
 
-- `GET /api/v1/health` is a basic process health response. It does not check
-  PostgreSQL or Redis readiness.
+- `GET /api/v1/health` returns process status, timestamp, and uptime. It is a
+  liveness endpoint and does not check PostgreSQL or Redis readiness.
+- The production Compose file healthchecks PostgreSQL using `pg_isready` and
+  Redis using `redis-cli ping`; the backend depends on both services reporting
+  healthy before it starts. Frontend and backend do not currently have Docker
+  healthchecks configured.
+- Probe the API liveness endpoint with:
+
+  ```bash
+  curl --fail --show-error https://api.example.com/api/v1/health
+  ```
+
+  For dependency readiness on the VPS, inspect `docker compose ps` and run:
+
+  ```bash
+  docker compose exec -T postgres sh -c \
+    'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+  ```
 - The global HTTP rate limit is 200 requests per 15 minutes; auth endpoints
   have an additional limit of 10 failed attempts per 15 minutes.
 - Helmet, CORS allowlisting, request IDs, and structured Pino logs are enabled.
@@ -203,5 +219,7 @@ in the [repository README](../README.md).
 - Terminate TLS at the public ingress and forward WebSocket upgrades.
 - Test CORS, secure cookies, OAuth redirect URLs, and email links against the
   real production hostnames.
-- Back up PostgreSQL and Redis data as required and periodically verify
-  restore procedures.
+- The root [README](../README.md) documents a daily PostgreSQL `pg_dump`
+  backup example managed by cron, local retention, and restore-validation
+  guidance. Treat those steps as VPS operations to configure and verify, not
+  as automation included in the backend container.

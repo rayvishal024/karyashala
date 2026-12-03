@@ -114,14 +114,20 @@ The frontend is served at `http://localhost:3000`; the backend listens at
 
 ## Deploy to a VPS
 
-### Deployment model
+### CI and deployment model
 
 The workflow in [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)
-runs on pushes to `main`. It builds the frontend and backend images, publishes
-both `latest` and commit-SHA tags to GHCR, and then connects to the VPS over
-SSH. The VPS checks out the repository at `/home/deploy/karyashala`; the
-workflow pulls the new application images, starts the Compose stack, and prunes
-unused images.
+runs on pull requests targeting `main` and on pushes to `main`. Both event
+types run the quality gate: backend Prisma Client generation and TypeScript
+typecheck, plus frontend TypeScript typecheck and ESLint. The workflow does
+not currently run unit or integration tests.
+
+Only a push to `main` proceeds to build and publish the frontend and backend
+images. Each image is tagged `latest` and with the commit SHA. After both
+images publish, the workflow connects to the VPS over SSH. The VPS checks out
+the repository at `/home/deploy/karyashala`, pulls the application images,
+starts the Compose stack, and prunes unused images. The Compose deployment
+currently references the `latest` tag.
 
 The root Compose file binds the application to loopback on the VPS:
 
@@ -175,9 +181,7 @@ and public URLs with the backend environment described in the
 
 Database migrations run with `prisma migrate deploy` when the backend
 container starts. Keep migrations backward-compatible with the currently
-running application when deploying schema changes. The workflow currently
-builds and deploys images; it does not run automated tests, lint, or typecheck
-as a pre-deployment gate.
+running application when deploying schema changes.
 
 The frontend's `NEXT_PUBLIC_API_URL` is a public build-time value, not a
 runtime secret. If `NEXT_PUBLIC_SITE_URL` is needed for canonical metadata,
@@ -201,7 +205,93 @@ See the [frontend README](./frontend/README.md) and
 [backend README](./backend/README.md) for component-specific architecture,
 configuration, development, and operations details.
 
-## Security and operations notes
+## Health checks and operations
+
+The Compose stack healthchecks PostgreSQL with `pg_isready` and Redis with
+`redis-cli ping`; the backend waits for both dependencies to become healthy
+before starting. The frontend and backend services do not currently define
+Docker healthchecks in the root Compose file.
+
+The API endpoint `GET /api/v1/health` returns process status, timestamp, and
+uptime. It is an application liveness check, not a dependency-readiness check.
+From a machine that can reach the API, verify the route with:
+
+```bash
+curl --fail --show-error https://api.example.com/api/v1/health
+```
+
+On the VPS, inspect Compose dependency status and probe PostgreSQL directly:
+
+```bash
+cd /home/deploy/karyashala
+docker compose ps
+docker compose exec -T postgres sh -c \
+  'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+The Compose status should report PostgreSQL and Redis as healthy. The API
+health endpoint can still return `ok` while a dependency is unavailable, so
+use the dependency health status when diagnosing readiness.
+
+## PostgreSQL backups with `pg_dump` and cron
+
+The production PostgreSQL data volume is persistent, but a Docker volume is
+not a backup. The following is an example daily custom-format backup for the
+VPS. It saves dumps outside the container, keeps 14 days locally, and removes
+partial output if a dump fails. Adjust the schedule, retention, paths, and
+off-site copy policy to meet the deployment's recovery requirements.
+
+Create `/usr/local/sbin/karyashala-postgres-backup` on the VPS:
+
+```sh
+#!/bin/sh
+set -eu
+umask 077
+
+PROJECT_DIR="/home/deploy/karyashala"
+BACKUP_DIR="/var/backups/karyashala/postgres"
+TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+BACKUP_FILE="${BACKUP_DIR}/karyashala-${TIMESTAMP}.dump"
+TEMP_FILE="${BACKUP_FILE}.partial"
+
+mkdir -p "$BACKUP_DIR"
+cd "$PROJECT_DIR"
+trap 'rm -f "$TEMP_FILE"' EXIT HUP INT TERM
+
+docker compose exec -T postgres sh -c \
+  'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$TEMP_FILE"
+test -s "$TEMP_FILE"
+mv "$TEMP_FILE" "$BACKUP_FILE"
+trap - EXIT HUP INT TERM
+
+find "$BACKUP_DIR" -type f -name 'karyashala-*.dump' -mtime +14 -delete
+```
+
+Make it executable and add it to the crontab for the deployment user (the
+example runs daily at 02:30 in the VPS's local timezone):
+
+```bash
+sudo chmod 0750 /usr/local/sbin/karyashala-postgres-backup
+sudo chown deploy:deploy /usr/local/sbin/karyashala-postgres-backup
+sudo install -d -o deploy -g deploy -m 0750 /var/backups/karyashala/postgres
+sudo install -o deploy -g deploy -m 0640 /dev/null /var/log/karyashala-postgres-backup.log
+sudo crontab -u deploy -e
+```
+
+Add this cron entry:
+
+```cron
+30 2 * * * /usr/local/sbin/karyashala-postgres-backup >> /var/log/karyashala-postgres-backup.log 2>&1
+```
+
+Ensure the `deploy` user can execute Docker commands and write to the backup
+directory and log. Protect backups as sensitive data, monitor failed cron
+runs, and copy backups to independent off-site storage; local retention does
+not protect against VPS or disk loss. Configure log rotation for the cron log.
+Periodically test restoration in an isolated database environment. A
+custom-format dump can be restored with `pg_restore`.
+
+## Security notes
 
 - Never put backend secrets in the frontend environment or a `NEXT_PUBLIC_`
   variable.
@@ -211,7 +301,3 @@ configuration, development, and operations details.
   hostnames; test login, refresh, logout, and Google OAuth on deployed origins.
 - Confirm reverse-proxy WebSocket forwarding for both document and task-board
   connections.
-- `/api/v1/health` reports process status and uptime only; it is not a
-  PostgreSQL or Redis readiness probe.
-- Back up PostgreSQL and Redis data volumes according to the recovery
-  requirements of the deployment. Validate restore procedures separately.
