@@ -1,130 +1,207 @@
-# Karyashala Backend
+# Karyashala API
 
-The Karyashala backend is a TypeScript service for authentication and collaborative workspace features. It exposes a versioned REST API and WebSocket connections for real-time document and task-board collaboration.
+The Karyashala backend is a TypeScript service that provides authentication,
+workspace and collaboration APIs. It serves a versioned REST API and
+authenticated WebSocket connections for collaborative documents and live task
+board updates.
 
-## Stack
+## Technology
 
-- Node.js, TypeScript, and Express 5
-- PostgreSQL with Prisma ORM
-- Redis for collaboration messaging and presence
-- WebSockets with Yjs for collaborative documents
-- Zod for request and environment validation
-- Pino for structured request and application logs
+- Node.js 22 and TypeScript
+- Express 5
+- PostgreSQL with Prisma ORM and committed migrations
+- Redis for collaboration Pub/Sub and presence coordination
+- WebSockets and Yjs for document collaboration
+- Zod for environment and request validation
+- Pino and `pino-http` for structured logging
+- Google OAuth and Resend for external identity and email services
 
-## Requirements
+## Backend architecture
 
-- Node.js 22 LTS
-- pnpm 10.34.2 (the version declared in `package.json`)
-- Docker Compose, or accessible PostgreSQL 17 and Redis 7 services
+```text
+src/
+├── app.ts                    # Express app assembly
+├── server.ts                 # HTTP server, DB startup and graceful shutdown
+├── bootstrap/                # Security, CORS, parsing, rate limits, routes, Swagger
+├── config/                   # Validated environment and Prisma client
+├── middleware/               # Request logging, not-found and error handling
+├── modules/
+│   ├── auth/                 # Registration, login, sessions and Google OAuth
+│   ├── health/               # Basic process health endpoint
+│   ├── doc-collab/           # Document/task WebSocket and Redis coordination
+│   ├── workspace/            # Workspace CRUD and membership checks
+│   ├── workspace-members/    # Workspace membership and roles
+│   ├── workspace-invitations/ # Email invitations
+│   ├── workspace-invite-link/ # Public join-link flows
+│   ├── workspace-docs/       # Documents and threaded comments
+│   └── workspace-tasks/      # Task board APIs
+├── shared/                   # Errors, HTTP response helpers, logging and mail
+└── docs/                     # OpenAPI annotations
+
+prisma/
+├── schema.prisma             # Relational model and enums
+└── migrations/               # Versioned schema history
+```
+
+The server connects to PostgreSQL before listening. Express middleware handles
+request IDs/logging, Helmet security headers, CORS, rate limiting, and request
+parsing before routing. Controllers and services implement feature behavior;
+Prisma provides database access. A shared error handler returns structured
+errors with stable codes and request IDs.
+
+### Data model
+
+The schema covers users and refresh-token sessions, workspaces and role-based
+memberships, invitations, documents and threaded comments, and workspace
+tasks. Workspace roles are `OWNER`, `EDITOR`, and `VIEWER`; task status and
+priority are represented by enums. Document content includes JSON/text fields
+and persisted Yjs state.
+
+## REST API
+
+The default API prefix is `/api/v1`. Interactive API documentation is served
+at `/api-docs`; the OpenAPI JSON is at `/api-docs.json`.
+
+| Resource prefix | Capability |
+| --- | --- |
+| `/health` | Process status, current timestamp, and uptime |
+| `/auth` | Registration, login, refresh, logout, current user, Google OAuth |
+| `/workspaces` | Workspace CRUD, members and roles, invitations, join-link settings, documents, comments, and tasks |
+| `/invites` | Public invitation lookup, acceptance, and decline |
+| `/join` | Public join-link details and authenticated joining |
+
+Routes that access workspace data authenticate the user and check workspace
+membership; mutation permissions are role-checked. Browser authentication is
+cookie-based (`access_token` and `refresh_token`). The API uses a success/data
+response envelope and a structured error envelope.
+
+### WebSocket endpoints
+
+The HTTP server upgrades authenticated connections at:
+
+| Endpoint | Purpose |
+| --- | --- |
+| `/ws/:workspaceId/docs/:docId` | Yjs document synchronization, presence, and collaboration events |
+| `/ws/:workspaceId/tasks` | Workspace task-board events |
+
+The browser sends the access-token cookie during the WebSocket handshake.
+Origin and workspace access are checked during connection setup. Redis Pub/Sub
+allows collaboration events and presence to be shared between backend
+instances; PostgreSQL stores durable application and document state. Production
+ingress must forward WebSocket upgrade headers to the API service.
+
+## Configuration
+
+Copy `backend/.env.example` to `backend/.env` for local work. Required values
+are validated at startup; blank provider placeholders are not production
+credentials.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `NODE_ENV` | No | `development`, `production`, or `test`; defaults to `development`. |
+| `PORT` | No | HTTP port; defaults to `5000`. |
+| `APP_NAME` | No | Name in startup logs; defaults to `Karyashala`. |
+| `API_PREFIX` | No | REST prefix; defaults to `/api/v1`. |
+| `CORS_ORIGIN` | Yes | Comma-separated exact browser origins allowed by CORS and WebSocket origin checks. |
+| `DATABASE_URL` | Required to connect | PostgreSQL connection string used by Prisma and the app. |
+| `DATABASE_URL_UNPOOLED` | No | Compatibility/configuration value currently passed by deployment; runtime database client uses `DATABASE_URL`. |
+| `REDIS_URL` | Required for live collaboration | Redis connection string; required for document/task collaboration and cross-instance messaging. |
+| `JWT_ACCESS_SECRET` | Yes | At least 32 characters; sign access tokens. |
+| `JWT_REFRESH_SECRET` | Yes | At least 32 characters and different from the access secret. |
+| `JWT_ACCESS_EXPIRES_IN` | No | Access-token lifetime; defaults to `15m`. |
+| `JWT_REFRESH_EXPIRES_IN` | No | Refresh-token lifetime; defaults to `7d`. |
+| `COOKIE_DOMAIN` | No | Cookie `Domain` attribute; leave unset when not needed. |
+| `GOOGLE_CLIENT_ID` | Yes | OAuth client identifier. |
+| `GOOGLE_CLIENT_SECRET` | Yes | OAuth client secret. |
+| `GOOGLE_REDIRECT_URI` | Yes | Registered callback URL, normally `<API origin>/api/v1/auth/google/callback`. |
+| `FRONTEND_URL` | Yes | Public frontend origin used by auth flows. |
+| `RESEND_API_KEY` | Yes | Resend API key for email delivery. |
+| `RESEND_FROM_EMAIL` | Yes | Verified sender identity. |
+| `APP_URL` | Yes | Public application URL used when constructing links. |
+
+For local development, the example values for database and Redis match
+[`docker-compose.yaml`](./docker-compose.yaml). Replace JWT and provider
+placeholders. Keep production credentials in a protected deployment secret
+store, not in source control or frontend variables.
 
 ## Local development
 
-From the `backend` directory:
+Requirements: Node.js 22, pnpm 10.34.2, and Docker Compose.
 
-```sh
-pnpm install --frozen-lockfile
-cp .env.example .env
-docker compose up -d postgres redis
+From the repository root:
+
+```bash
+pnpm -C backend install --frozen-lockfile
+cp backend/.env.example backend/.env
+docker compose -f backend/docker-compose.yaml up -d postgres redis
+pnpm -C backend exec prisma generate
+pnpm -C backend exec prisma migrate dev
+pnpm -C backend dev
 ```
 
-Set the values in `.env` as described below. The API requires a reachable PostgreSQL database at startup. Redis is required for document and task-board WebSocket connections.
+The API listens on `http://localhost:5000`. The local Compose services bind
+their ports to `127.0.0.1`; named volumes retain PostgreSQL and Redis data.
+The backend needs valid environment values before it can start.
 
-Generate the Prisma client, apply the development migrations, and start the server:
+## Database migrations
 
-```sh
-pnpm exec prisma generate
-pnpm exec prisma migrate dev
-pnpm dev
+The Prisma schema is [`prisma/schema.prisma`](./prisma/schema.prisma), and
+applied migration history lives in [`prisma/migrations/`](./prisma/migrations/).
+
+Create a development migration after a schema change:
+
+```bash
+pnpm -C backend exec prisma migrate dev --name describe_change
+pnpm -C backend exec prisma generate
 ```
 
-The API listens on `http://localhost:5000` by default. Local Compose ports are bound to `127.0.0.1`; the database and Redis data are stored in named volumes.
+Apply committed migrations in a deployment:
 
-## Environment variables
-
-The server validates its environment on startup and exits when required values are missing or invalid. Copy `.env.example` and replace the provider credentials and secrets before using integrations.
-
-| Variable | Required | Description |
-| --- | --- | --- |
-| `NODE_ENV` | No | `development`, `production`, or `test`; defaults to `development`. |
-| `PORT` | No | HTTP port from 1 to 65535; defaults to `5000`. |
-| `APP_NAME` | No | Application name used in startup logs; defaults to `Karyashala`. |
-| `API_PREFIX` | No | REST API prefix; defaults to `/api/v1`. Must start with `/`. |
-| `CORS_ORIGIN` | Yes | Comma-separated list of allowed browser origins, such as `http://localhost:3000`. |
-| `DATABASE_URL` | Yes | PostgreSQL connection string used by Prisma and the server. |
-| `REDIS_URL` | For collaboration | Redis connection string, such as `redis://localhost:6379`. Required for document and task-board WebSocket connections. |
-| `JWT_ACCESS_SECRET` | Yes | Access-token signing secret; at least 32 characters. |
-| `JWT_REFRESH_SECRET` | Yes | Refresh-token signing secret; at least 32 characters and separate from the access secret. |
-| `JWT_ACCESS_EXPIRES_IN` | No | Access-token lifetime; defaults to `15m`. |
-| `JWT_REFRESH_EXPIRES_IN` | No | Refresh-token lifetime; defaults to `7d`. |
-| `COOKIE_DOMAIN` | No | Domain attribute for authentication cookies. Leave unset for local development. |
-| `GOOGLE_CLIENT_ID` | Yes | Google OAuth client ID. |
-| `GOOGLE_CLIENT_SECRET` | Yes | Google OAuth client secret. |
-| `GOOGLE_REDIRECT_URI` | Yes | OAuth callback URL registered with Google. The local default is `http://localhost:5000/api/v1/auth/google/callback`. |
-| `FRONTEND_URL` | Yes | Frontend origin used by authentication flows. |
-| `RESEND_API_KEY` | Yes | Resend API key for email delivery. |
-| `RESEND_FROM_EMAIL` | Yes | Verified sender address for outgoing email. |
-| `APP_URL` | Yes | Public application URL used when constructing links. |
-
-The example OAuth and Resend values are placeholders. Replace them with valid provider configuration to use those integrations. Keep production secrets in the deployment platform's secret manager; do not commit real credentials.
-
-## API
-
-The REST API is mounted at `API_PREFIX` (default `/api/v1`). Interactive API documentation is available at `/api-docs`, with the OpenAPI JSON at `/api-docs.json`.
-
-| Prefix | Capability |
-| --- | --- |
-| `/health` | Basic service health response. |
-| `/auth` | Registration, login, refresh, logout, current-user, and Google OAuth flows. |
-| `/workspaces` | Workspace management, members and roles, invitations, invite-link settings, documents and comments, and tasks. |
-| `/invites` | Public invitation lookup, acceptance, and decline flows. |
-| `/join` | Public invite-link details and authenticated workspace joining. |
-
-Most workspace operations require authentication and enforce membership or workspace-role permissions. The API uses `access_token` and `refresh_token` cookies for browser sessions. Error responses include a stable error code and request ID.
-
-### Real-time connections
-
-The HTTP server also accepts authenticated WebSocket connections:
-
-- `ws://localhost:5000/ws/:workspaceId/docs/:docId` for collaborative documents
-- `ws://localhost:5000/ws/:workspaceId/tasks` for task-board updates
-
-Connections accept an access token in the `access_token` cookie or an `Authorization: Bearer <token>` header. Redis must be configured and reachable for collaboration connections.
-
-## Database changes
-
-The Prisma schema is in `prisma/schema.prisma`; checked-in migrations are in `prisma/migrations`.
-
-For local development, create a migration after changing the schema:
-
-```sh
-pnpm exec prisma migrate dev --name describe_change
+```bash
+pnpm -C backend exec prisma migrate deploy
 ```
 
-For deployment, apply committed migrations without creating new ones:
+The production backend image runs `prisma migrate deploy` before starting the
+compiled API. Review migrations for compatibility and operational impact
+before merging, especially when an older application instance may still be
+serving traffic during rollout.
 
-```sh
-pnpm exec prisma migrate deploy
+## Build and Docker
+
+```bash
+pnpm -C backend typecheck
+pnpm -C backend build
+pnpm -C backend start
 ```
 
-Regenerate the client after schema changes:
+`pnpm start` runs `dist/server.js`. The server handles `SIGINT` and `SIGTERM`
+by shutting down collaboration, closing HTTP connections, and disconnecting
+Prisma.
 
-```sh
-pnpm exec prisma generate
+The [`Dockerfile`](./Dockerfile) builds with Node 22, generates Prisma Client,
+compiles TypeScript, and copies the runtime dependencies and migrations into a
+non-root production image. Build from the repository root:
+
+```bash
+docker build -t karyashala-backend:local backend
 ```
 
-## Build and run
+For VPS deployment, the root
+[`docker-compose.yml`](../docker-compose.yml) runs the backend with
+PostgreSQL and Redis. Its CI/CD workflow and required VPS setup are described
+in the [repository README](../README.md).
 
-```sh
-pnpm typecheck
-pnpm build
-pnpm start
-```
+## Operations and security
 
-`pnpm start` runs the compiled server from `dist/server.js`. On `SIGINT` or `SIGTERM`, the server closes the collaboration service, stops accepting HTTP connections, and disconnects Prisma.
-
-## Operations
-
-- `GET [API_PREFIX]/health` (default `/api/v1/health`) returns a basic health response with status, timestamp, and process uptime. It does not check PostgreSQL or Redis readiness.
-- HTTP requests receive generated request IDs and structured Pino logs. Server errors are logged with the associated request ID.
-- Helmet security headers, CORS allowlisting, and global rate limiting are enabled. Authentication endpoints have an additional rate limit.
-- Configure the production `CORS_ORIGIN`, OAuth callback, cookie domain, database and Redis connectivity, and secrets for the deployed environment. Use TLS at the public ingress and restrict access to database and Redis services.
+- `GET /api/v1/health` is a basic process health response. It does not check
+  PostgreSQL or Redis readiness.
+- The global HTTP rate limit is 200 requests per 15 minutes; auth endpoints
+  have an additional limit of 10 failed attempts per 15 minutes.
+- Helmet, CORS allowlisting, request IDs, and structured Pino logs are enabled.
+- Restrict database and Redis network access; the production Compose setup
+  keeps both services off published host ports.
+- Terminate TLS at the public ingress and forward WebSocket upgrades.
+- Test CORS, secure cookies, OAuth redirect URLs, and email links against the
+  real production hostnames.
+- Back up PostgreSQL and Redis data as required and periodically verify
+  restore procedures.
