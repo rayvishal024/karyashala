@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 
 concurrency:
   group: deploy-karyashala-${{ github.ref }}
@@ -13,7 +16,50 @@ env:
   REGISTRY: ghcr.io
 
 jobs:
+  quality-gate:
+    name: Typecheck & Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.2
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: |
+            backend/pnpm-lock.yaml
+            frontend/pnpm-lock.yaml
+
+      - name: Install Backend dependencies
+        run: pnpm -C backend install --frozen-lockfile
+
+      - name: Generate Prisma client & Typecheck Backend
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/karyashala
+        run: |
+          pnpm -C backend exec prisma generate
+          pnpm -C backend typecheck
+
+      - name: Install Frontend dependencies
+        run: pnpm -C frontend install --frozen-lockfile
+
+      - name: Typecheck & Lint Frontend
+        run: |
+          pnpm -C frontend exec tsc --noEmit
+          pnpm -C frontend lint
+
   build-and-push:
+    name: Build & Push Docker Images
+    needs: quality-gate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -64,7 +110,9 @@ jobs:
           cache-to: type=gha,mode=max,scope=frontend
 
   deploy:
+    name: Deploy to Hostinger VPS
     needs: build-and-push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
