@@ -12,7 +12,7 @@ export function FinalCta() {
                <div className="rounded-2xl bg-cta px-6 py-12 text-cta-fg sm:px-12 sm:py-16">
                     <h2 className="font-display max-w-xl text-headline font-semibold">Start with one workspace.</h2>
                     <p className="mt-4 max-w-md text-lead opacity-80">
-                         Create a workspace, write the first doc, and turn its action items into tasks.
+                         Create a workspace. Write your first doc.
                     </p>
                     <Link
                          href={isAuthenticated ? "/dashboard" : "/register?redirect=%2Fdashboard"}

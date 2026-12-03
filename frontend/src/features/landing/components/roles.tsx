@@ -14,7 +14,7 @@ export function Roles() {
                     <div>
                          <h2 className="font-display text-headline font-semibold text-ink">Every workspace is its own space.</h2>
                          <p className="mt-5 max-w-md text-base leading-relaxed text-ink-2">
-                              Roles are checked on the server, both for changes made in the app and for live editing. A Viewer can’t edit a doc or move a card.
+                              Viewers read. Editors change. Owners manage.
                          </p>
                     </div>
                     <div className="overflow-x-auto">

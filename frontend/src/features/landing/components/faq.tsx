@@ -1,11 +1,12 @@
 import { Plus } from "lucide-react";
 
 const faqs = [
-     { q: "What is Karyashala?", a: "A workspace where a team writes docs together and tracks tasks on a live Kanban board, with each task linked back to the line it came from." },
-     { q: "Can several people edit the same doc at once?", a: "Yes. Edits merge, you see each person’s cursor, and comments are threaded on the doc." },
-     { q: "Can I turn part of a doc into a task?", a: "Yes. Select an action item and create a linked task. It appears on the board and links back to the doc." },
-     { q: "Who can change things in a workspace?", a: "Owners and Editors can. Viewers can read docs and watch the board, but can’t change anything." },
-     { q: "Is our work kept separate from other teams?", a: "Yes. Every workspace is isolated, and role checks apply to the app and to live editing alike." },
+     { q: "What is Karyashala?", a: "Live docs and a Kanban board in one workspace, linked together." },
+     { q: "Can we edit a doc at the same time?", a: "Yes. You see every cursor, and comments are threaded." },
+     { q: "Can I turn a line into a task?", a: "Yes. Select it and create a linked task on the board." },
+     { q: "How do I invite my team?", a: "By single-use email invite, or a workspace code you can revoke." },
+     { q: "Who can change things?", a: "Owners and Editors. Viewers can only read." },
+     { q: "Is our work private to our workspace?", a: "Yes. Every workspace is isolated from the others." },
 ];
 
 export function Faq() {

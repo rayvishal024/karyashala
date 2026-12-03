@@ -90,16 +90,11 @@ function DemoRun({ setDone }: { setDone: (done: boolean) => void }) {
                          </span>
                     </div>
 
-                    <div className="grid gap-2 lg:grid-cols-[5fr_7fr]">
+                    <div className="grid gap-2">
                          {/* Document */}
-                         <section className="rounded-xl border border-hairline bg-surface p-5 sm:p-6">
-                              <p className="text-xs text-muted">Documents / Release planning</p>
-                              <h3 className="font-display mt-3 text-2xl font-semibold text-ink">Release planning</h3>
-                              <p className="mt-4 text-sm leading-relaxed text-ink-2">
-                                   The first release should take a team from a decision to work that has an owner.
-                              </p>
-                              <h4 className="mt-6 text-sm font-semibold text-ink">Next steps</h4>
-                              <ul className="mt-4 space-y-5 text-sm text-ink-2">
+                         <section className="rounded-xl border border-hairline bg-surface p-4 sm:p-5">
+                              <h3 className="font-display text-xl font-semibold text-ink">Release planning</h3>
+                              <ul className="mt-5 space-y-5 text-sm text-ink-2">
                                    <li className="flex items-start gap-2.5">
                                         <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--success-text)]" />
                                         <span>Keep workspace setup simple</span>
@@ -166,7 +161,7 @@ function DemoRun({ setDone }: { setDone: (done: boolean) => void }) {
                                         const isTodo = col.id === "todo";
                                         const count = col.tasks.length + (isTodo && phase === 3 ? 1 : 0);
                                         return (
-                                             <div key={col.id} className="min-h-[13rem] rounded-lg bg-subtle p-2">
+                                             <div key={col.id} className="min-h-[11rem] rounded-lg bg-subtle p-2">
                                                   <div className="flex items-center justify-between px-1 pb-2 text-xs">
                                                        <span className="font-medium text-ink">{col.title}</span>
                                                        <span className="tabular-nums text-muted">{count}</span>
@@ -222,7 +217,7 @@ export function HeroDemo() {
           <div>
                <DemoRun key={run} setDone={setDone} />
                <div className="mt-3 flex items-center justify-between gap-4 text-sm text-muted">
-                    <p>Select any line in a doc and it becomes a task that stays linked to it.</p>
+                    <p className="font-medium text-ink">Select a line. It becomes a task.</p>
                     <button
                          type="button"
                          disabled={!done}

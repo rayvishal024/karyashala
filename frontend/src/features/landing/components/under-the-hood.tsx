@@ -1,8 +1,8 @@
 const parts = [
-     { name: "Yjs", detail: "Edits from different people merge instead of overwriting each other." },
-     { name: "PostgreSQL", detail: "Documents, tasks and members are stored durably." },
-     { name: "Redis Pub/Sub", detail: "Live updates reach every open window." },
-     { name: "WebSockets", detail: "Each workspace has its own rooms, so activity stays inside it." },
+     { name: "Yjs", detail: "Edits merge, never overwrite." },
+     { name: "PostgreSQL", detail: "Durable storage." },
+     { name: "Redis Pub/Sub", detail: "Live updates to every window." },
+     { name: "WebSockets", detail: "Private rooms per workspace." },
 ];
 
 export function UnderTheHood() {

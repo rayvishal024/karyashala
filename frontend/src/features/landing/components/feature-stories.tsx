@@ -113,19 +113,19 @@ export function FeatureStories() {
           <section id="product" className="scroll-mt-24 mx-auto max-w-6xl px-5 pb-20 sm:px-8 sm:pb-28">
                <div className="space-y-24 sm:space-y-32">
                     <Story
-                         title="Write together without overwriting each other."
-                         body="Everyone edits the same document at once. Changes merge instead of colliding, you see each person’s cursor, and comments stay attached to the line they’re about."
+                         title="Edit together, live."
+                         body="See every cursor. Comment on any line."
                          visual={<DocsVisual />}
                     />
                     <Story
                          flip
-                         title="See the work move as it moves."
-                         body="Cards travel across To do, In progress, In review and Done, and every open window updates. Open a card for its details without leaving the board."
+                         title="A board that updates live."
+                         body="Move a card and every window follows."
                          visual={<BoardVisual />}
                     />
                     <Story
-                         title="Go from a task back to the line that started it."
-                         body="Select a line in a document and create a task from it. The task keeps a link to that line, so anyone can follow it back to the source."
+                         title="Every task links back."
+                         body="Jump from a card to the line it came from."
                          visual={<LinkVisual />}
                     />
                </div>
